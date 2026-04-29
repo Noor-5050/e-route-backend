@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Notifications - E-Route</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="font-sans text-gray-800 bg-gray-100">
+  <script>if (!localStorage.getItem('token')) window.location.href = 'login.html';</script>
+
+  <!-- TOP NAVBAR -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 h-14 flex items-center px-6 justify-between shadow-sm">
+    <div class="flex items-center gap-3">
+      <img src="images/logo.png" alt="Logo" class="w-8 h-8 rounded">
+      <div>
+        <span class="text-base font-bold text-gray-800 leading-none">E-Route</span>
+        <p class="text-[11px] text-gray-400 leading-none">Inter-Department File System</p>
+      </div>
+    </div>
+    <a href="profile.html">
+      <img id="teacherProfilePic" src="images/profile.jpeg" alt="Profile"
+        class="w-9 h-9 rounded-full cursor-pointer object-cover border-2 border-gray-300 hover:border-teal-400 transition"/>
+    </a>
+  </header>
+
+  <div class="flex h-screen pt-14 overflow-hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="group w-14 hover:w-56 bg-white border-r border-gray-200 flex flex-col py-4 flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out">
+      <nav class="space-y-0.5 px-2">
+        <a href="teacher-dashboard.html"
+          class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">🏠</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Dashboard</span>
+        </a>
+        <a href="teacher-dashboard.html#assigned-files"
+          class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">📂</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">My Files</span>
+        </a>
+        <a href="teacher-notifications.html"
+          class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-teal-600 bg-teal-50 font-semibold text-sm whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">🔔</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Notifications</span>
+        </a>
+        <a href="teacher-dashboard.html#signature-upload"
+          class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">✍️</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">My Signature</span>
+        </a>
+        <div class="border-t border-gray-100 my-3"></div>
+        <a href="#" onclick="signOut()"
+          class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-500 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">🚪</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Logout</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 overflow-y-auto bg-gray-100 p-6">
+      <div class="max-w-3xl mx-auto space-y-5">
+
+        <!-- Banner -->
+        <div class="relative overflow-hidden rounded-xl text-white flex justify-between items-center px-8 py-7"
+          style="background: linear-gradient(135deg, #064e3b 0%, #065f46 40%, #059669 100%);">
+          <div class="absolute right-52 top-0 w-56 h-56 rounded-full bg-white/5 pointer-events-none"></div>
+          <div class="absolute right-24 -bottom-12 w-40 h-40 rounded-full bg-white/5 pointer-events-none"></div>
+          <div class="relative z-10">
+            <p class="text-sm font-light opacity-75 mb-1">E-Route File Portal</p>
+            <h2 class="text-2xl font-bold uppercase tracking-wide">My Notifications</h2>
+            <p class="text-xs opacity-60 mt-1">Updates on your assigned files</p>
+            <button onclick="markAllRead()"
+              class="mt-4 bg-white text-teal-800 px-5 py-2 rounded-lg font-semibold hover:bg-gray-50 transition text-sm shadow">
+              ✓ Mark All as Read
+            </button>
+          </div>
+          <div class="relative z-10 text-[80px] opacity-20 select-none pr-4">🔔</div>
+        </div>
+
+        <!-- Notifications list -->
+        <section class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+          <div class="flex items-center justify-between mb-5">
+            <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wide">Recent Activity</h3>
+            <span id="unreadBadge" class="hidden text-xs font-bold bg-teal-600 text-white px-2.5 py-1 rounded-full"></span>
+          </div>
+          <div id="notifications-list">
+            <div class="flex items-center justify-center py-10">
+              <div class="text-center">
+                <div class="text-4xl mb-3 opacity-30">🔔</div>
+                <p class="text-gray-400 text-sm">Loading notifications...</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const token  = localStorage.getItem('token');
+    const userId = localStorage.getItem('userId');
+    let notificationIds = [];
+
+    // Load profile pic
+    const savedPic = localStorage.getItem('profilePic');
+    if (savedPic) document.getElementById('teacherProfilePic').src = savedPic;
+
+    function signOut() { localStorage.clear(); window.location.href = 'login.html'; }
+
+    async function loadNotifications() {
+      try {
+        // Fetch only THIS teacher's notifications by role + userId
+        const res  = await fetch(`http://localhost:5000/api/notifications/by-role?role=Teacher&userId=${userId}`, {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const data = await res.json();
+        const list = document.getElementById('notifications-list');
+
+        if (!data.success || !data.notifications || data.notifications.length === 0) {
+          list.innerHTML = `
+            <div class="flex flex-col items-center justify-center py-12 text-center">
+              <div class="text-5xl mb-4 opacity-20">🔔</div>
+              <p class="text-gray-400 text-sm font-medium">No notifications yet</p>
+              <p class="text-gray-300 text-xs mt-1">You'll see updates here when HOD assigns or replies to files</p>
+            </div>`;
+          return;
+        }
+
+        notificationIds = [];
+        const unread    = data.notifications.filter(n => !n.read).length;
+
+        // Show unread badge
+        const badge = document.getElementById('unreadBadge');
+        if (unread > 0) {
+          badge.textContent = unread + ' new';
+          badge.classList.remove('hidden');
+        }
+
+        list.innerHTML = '';
+        data.notifications.forEach(n => {
+          notificationIds.push(n._id);
+
+          const borderColor =
+            n.type === 'approved'  ? 'border-green-400'  :
+            n.type === 'rejected'  ? 'border-red-400'    :
+            n.type === 'assigned'  ? 'border-teal-400'   :
+            n.type === 'replied'   ? 'border-amber-400'  :
+            'border-gray-200';
+
+          const icon =
+            n.type === 'approved'  ? '✅' :
+            n.type === 'rejected'  ? '❌' :
+            n.type === 'assigned'  ? '📂' :
+            n.type === 'replied'   ? '💬' : '🔔';
+
+          const bgColor    = n.read ? 'bg-white' : 'bg-teal-50/50';
+          const timeAgo    = formatTime(n.createdAt);
+
+          list.innerHTML += `
+            <div class="flex gap-4 p-4 rounded-xl border-l-4 ${borderColor} ${bgColor} border border-gray-100 mb-3 transition hover:shadow-sm">
+              <div class="text-2xl flex-shrink-0 mt-0.5">${icon}</div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm text-gray-700 font-medium leading-snug">${n.message}</p>
+                <div class="flex items-center gap-3 mt-1.5">
+                  <span class="text-xs text-gray-400">${timeAgo}</span>
+                  ${!n.read ? '<span class="text-xs font-bold text-teal-600">● New</span>' : ''}
+                </div>
+              </div>
+            </div>`;
+        });
+
+      } catch (err) {
+        console.error('Error loading notifications:', err);
+        document.getElementById('notifications-list').innerHTML =
+          "<p class='text-red-400 text-center py-6 text-sm'>Error loading notifications. Make sure backend is running.</p>";
+      }
+    }
+
+    async function markAllRead() {
+      try {
+        await Promise.all(
+          notificationIds.map(id =>
+            fetch(`http://localhost:5000/api/notifications/${id}/read`, {
+              method: 'PUT',
+              headers: { 'Authorization': 'Bearer ' + token }
+            })
+          )
+        );
+        document.getElementById('unreadBadge').classList.add('hidden');
+        loadNotifications();
+      } catch (err) {
+        console.error('Error marking as read:', err);
+      }
+    }
+
+    function formatTime(dateStr) {
+      const diff = Date.now() - new Date(dateStr).getTime();
+      const mins  = Math.floor(diff / 60000);
+      const hours = Math.floor(diff / 3600000);
+      const days  = Math.floor(diff / 86400000);
+      if (mins < 1)   return 'Just now';
+      if (mins < 60)  return `${mins}m ago`;
+      if (hours < 24) return `${hours}h ago`;
+      if (days < 7)   return `${days}d ago`;
+      return new Date(dateStr).toLocaleDateString();
+    }
+
+    loadNotifications();
+  </script>
+</body>
+</html>

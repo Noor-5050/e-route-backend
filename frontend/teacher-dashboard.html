@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Teacher Dashboard - E-Route</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="font-sans text-gray-800 bg-gray-100">
+
+  <script>if (!localStorage.getItem('token')) window.location.href = 'login.html';</script>
+
+  <!-- ═══ TOP NAVBAR — greeting removed, search centered ═══ -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 h-14 flex items-center px-6 justify-between shadow-sm">
+    <div class="flex items-center gap-3">
+      <img src="images/logo.png" alt="E-Route Logo" class="w-8 h-8 rounded">
+      <div>
+        <span class="text-base font-bold text-gray-800 leading-none">E-Route</span>
+        <p class="text-[11px] text-gray-400 leading-none">Inter-Department File System</p>
+      </div>
+    </div>
+
+    <!-- Search — centered in navbar -->
+    <div class="relative flex-1 max-w-md mx-8">
+      <div class="flex items-center bg-gray-50 border border-gray-200 rounded-lg px-4 py-2 gap-2">
+        <svg class="w-4 h-4 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Search my files..."
+          class="bg-transparent outline-none text-sm text-gray-700 w-full"/>
+      </div>
+      <div id="searchResults"
+        class="hidden absolute top-11 left-0 w-full bg-white border border-gray-200 rounded-xl shadow-xl z-50 max-h-60 overflow-y-auto">
+      </div>
+    </div>
+
+    <!-- Avatar only (greeting text removed) -->
+    <a href="profile.html">
+      <img id="teacherProfilePic" src="images/profile.jpeg" alt="Profile"
+        class="w-9 h-9 rounded-full cursor-pointer object-cover border-2 border-gray-300 hover:border-teal-400 transition"/>
+    </a>
+  </header>
+
+  <div class="flex h-screen pt-14 overflow-hidden">
+
+    <!-- ═══ SIDEBAR — icon-only, expands on hover ═══ -->
+    <aside class="group w-14 hover:w-56 bg-white border-r border-gray-200 flex flex-col py-4 flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out">
+      <nav class="space-y-0.5 px-2">
+        <a href="#dashboard"
+          class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-teal-600 bg-teal-50 font-semibold text-sm whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">🏠</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Dashboard</span>
+        </a>
+        <a href="#assigned-files"
+          class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">📂</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">My Files</span>
+        </a>
+        <!-- Notifications → teacher-specific page -->
+        <a href="teacher-notifications.html"
+          class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">🔔</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Notifications</span>
+        </a>
+        <a href="#signature-upload"
+          class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">✍️</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">My Signature</span>
+        </a>
+        <a href="#history"
+          class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">📜</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">History</span>
+        </a>
+        <div class="border-t border-gray-100 my-3"></div>
+        <a href="#" onclick="signOut()"
+          class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-500 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">🚪</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Logout</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- ═══ MAIN CONTENT (announcements bar removed) ═══ -->
+    <main class="flex-1 overflow-y-auto bg-gray-100">
+      <div class="p-6 space-y-5">
+
+        <!-- Welcome Banner -->
+        <div id="dashboard"
+          class="relative overflow-hidden rounded-xl text-white flex justify-between items-center px-8 py-7"
+          style="background: linear-gradient(135deg, #064e3b 0%, #065f46 40%, #059669 100%);">
+          <div class="absolute right-52 top-0 w-56 h-56 rounded-full bg-white/5 pointer-events-none"></div>
+          <div class="absolute right-24 -bottom-12 w-40 h-40 rounded-full bg-white/5 pointer-events-none"></div>
+          <div class="relative z-10">
+            <p class="text-sm font-light opacity-75 mb-1">Welcome back!</p>
+            <h2 class="text-2xl font-bold uppercase tracking-wide" id="teacherNameBanner"></h2>
+            <p class="text-xs opacity-60 mt-1">Teacher — E-Route File Portal</p>
+          </div>
+          <div class="relative z-10 text-[80px] opacity-20 select-none pr-4">📋</div>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex flex-col items-center">
+            <p id="pending-count" class="text-3xl font-bold text-amber-500">0</p>
+            <p class="text-xs text-gray-400 mt-1 uppercase tracking-wide font-medium">Pending Files</p>
+          </div>
+          <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex flex-col items-center">
+            <p id="approved-count" class="text-3xl font-bold text-green-600">0</p>
+            <p class="text-xs text-gray-400 mt-1 uppercase tracking-wide font-medium">Approved Files</p>
+          </div>
+          <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex flex-col items-center">
+            <p id="rejected-count" class="text-3xl font-bold text-red-500">0</p>
+            <p class="text-xs text-gray-400 mt-1 uppercase tracking-wide font-medium">Rejected Files</p>
+          </div>
+        </div>
+
+        <!-- ═══ ASSIGNED FILES — Notes column removed, buttons simplified ═══ -->
+        <section id="assigned-files" class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+          <h2 class="text-sm font-bold text-gray-700 uppercase tracking-wide mb-4">My Assigned Files</h2>
+          <div class="grid grid-cols-4 text-xs font-semibold text-gray-400 uppercase tracking-wide pb-2 border-b border-gray-100">
+            <span>File Name</span>
+            <span>Date</span>
+            <span>HOD Reply</span>
+            <span>Actions</span>
+          </div>
+          <div id="file-list" class="mt-2">
+            <p class="text-gray-400 py-6 text-sm text-center">Loading files...</p>
+          </div>
+        </section>
+
+        <!-- ═══ DIGITAL SIGNATURE — persists in localStorage until logout/replace ═══ -->
+        <section id="signature-upload" class="bg-white rounded-xl border border-gray-100 shadow-sm p-6 space-y-4">
+          <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wide">Signatures</h3>
+
+          <div id="sigMsg" class="hidden p-3 rounded-lg text-sm font-medium text-center"></div>
+
+          <div class="flex flex-col md:flex-row gap-6 items-start">
+            <div class="flex-1 space-y-3">
+              <label class="block text-sm font-semibold text-gray-600">Select Signature Image (PNG recommended)</label>
+              <input type="file" id="signatureFile" accept="image/png,image/jpeg,image/jpg"
+                class="block w-full text-sm text-gray-700
+                       file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0
+                       file:text-sm file:font-semibold file:bg-teal-600 file:text-white
+                       hover:file:bg-teal-700 cursor-pointer border border-gray-300 rounded-lg"/>
+              <button id="saveSigBtn" onclick="saveSignature()"
+                class="bg-teal-600 text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-teal-700 transition">
+                Save Signature
+              </button>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+              <p class="text-xs text-gray-400 font-semibold uppercase">Current Signature</p>
+              <div class="border-2 border-dashed border-gray-300 rounded-lg w-48 h-20 flex items-center justify-center bg-gray-50">
+                <img id="sigPreview" src="" alt="Signature preview"
+                  class="hidden max-w-full max-h-full object-contain p-1"/>
+                <span id="sigPlaceholder" class="text-gray-300 text-xs">No signature yet</span>
+              </div>
+              <p id="sigStatus" class="text-xs text-gray-400"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══ APPROVAL HISTORY — 3 visible, rest collapsible, search added ═══ -->
+        <section id="history" class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wide">Approval History</h3>
+            <div class="flex items-center bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 gap-2 w-52">
+              <svg class="w-3.5 h-3.5 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+              <input type="text" id="historySearch" placeholder="Search history..."
+                class="bg-transparent outline-none text-xs text-gray-700 w-full"/>
+            </div>
+          </div>
+          <div class="grid grid-cols-4 text-xs font-semibold text-gray-400 uppercase tracking-wide pb-2 border-b border-gray-100">
+            <span>File Name</span>
+            <span>Status</span>
+            <span>Signed PDF</span>
+            <span>Date</span>
+          </div>
+          <div id="history-list" class="mt-2">
+            <p class="text-gray-400 py-4 text-sm text-center">No history yet.</p>
+          </div>
+          <!-- Extra rows hidden by default -->
+          <div id="history-extra" class="hidden"></div>
+          <button id="historyToggleBtn" onclick="toggleHistoryExtra()"
+            class="hidden mt-3 text-xs text-teal-600 hover:text-teal-800 font-semibold transition">
+          </button>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ═══ REVISE MODAL — notes shown here instead of table ═══ -->
+  <div id="reviseModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md space-y-4">
+      <h3 class="text-xl font-bold text-gray-800">Submit Revised File</h3>
+      <p class="text-sm text-gray-500">Download the original, edit it, then upload the revised version.</p>
+
+      <div id="reviseMsg" class="hidden p-3 rounded-lg text-sm font-medium text-center"></div>
+
+      <!-- HOD Notes shown here (removed from table) -->
+      <div id="reviseNotesBox" class="hidden bg-amber-50 border border-amber-200 rounded-lg p-3">
+        <p class="text-xs font-semibold text-amber-700 mb-1">HOD Notes on this file:</p>
+        <p id="reviseNotesText" class="text-xs text-amber-800"></p>
+      </div>
+
+      <div class="bg-teal-50 border border-teal-200 rounded-lg p-3 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-sm font-semibold text-teal-800">Download Original File</p>
+          <p class="text-xs text-gray-500">Edit it locally, then upload below</p>
+        </div>
+        <a id="downloadOriginalBtn" href="#" target="_blank"
+          class="border border-teal-500 text-teal-600 px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-teal-50 transition whitespace-nowrap flex-shrink-0">
+          Download
+        </a>
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-gray-600 mb-1">Upload Revised PDF *</label>
+        <input type="file" id="reviseFile" accept=".pdf"
+          class="block w-full text-sm text-gray-700 border border-gray-300 rounded-lg
+                 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0
+                 file:text-sm file:font-semibold file:bg-teal-600 file:text-white
+                 hover:file:bg-teal-700 cursor-pointer"/>
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-gray-600 mb-1">Comment:</label>
+        <textarea id="reviseComment" rows="3" placeholder="e.g. Updated section 2, corrected figures..."
+          class="w-full border rounded-lg px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-teal-400 resize-none"></textarea>
+      </div>
+
+      <!-- Signature status warning -->
+      <div id="sigWarning" class="hidden bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-700 font-medium">
+        ⚠️ No digital signature saved. Go to <strong>Signatures</strong> section to add one before submitting.
+      </div>
+
+      <div class="flex gap-3 pt-2">
+        <button onclick="closeReviseModal()"
+          class="flex-1 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg font-semibold hover:bg-gray-200 transition text-sm">
+          Cancel
+        </button>
+        <button id="reviseSubmitBtn" onclick="submitRevision()"
+          class="flex-1 bg-teal-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-teal-700 transition text-sm">
+          ✍️ Sign & Submit Revision
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const token  = localStorage.getItem('token');
+    let allFiles = [];
+    let activeReviseFileId  = null;
+    let historyExtraVisible = false;
+    let historySearchQuery  = '';
+
+    // Init
+    const storedName = localStorage.getItem('userName') || 'Teacher';
+    document.getElementById('teacherNameBanner').textContent = storedName;
+    const savedPic = localStorage.getItem('profilePic');
+    if (savedPic) document.getElementById('teacherProfilePic').src = savedPic;
+
+    // ═══ SIGNATURE: Load from localStorage immediately (no flicker),
+    //     then sync from backend. Persists until signOut or replaced. ═══
+    const cachedSig = localStorage.getItem('signatureData');
+    if (cachedSig) {
+      document.getElementById('sigPreview').src = cachedSig;
+      document.getElementById('sigPreview').classList.remove('hidden');
+      document.getElementById('sigPlaceholder').classList.add('hidden');
+      document.getElementById('sigStatus').textContent = '✅ Signature active';
+      document.getElementById('sigStatus').className   = 'text-xs text-green-600';
+    }
+
+    async function loadSignature() {
+      try {
+        const res  = await fetch('http://localhost:5000/api/auth/profile', { headers: { 'Authorization': 'Bearer ' + token } });
+        const data = await res.json();
+        if (data.success && data.user.digitalSignature) {
+          const sig = data.user.digitalSignature;
+          if (sig !== localStorage.getItem('signatureData')) {
+            document.getElementById('sigPreview').src = sig;
+            document.getElementById('sigPreview').classList.remove('hidden');
+            document.getElementById('sigPlaceholder').classList.add('hidden');
+            localStorage.setItem('signatureData', sig);
+          }
+          document.getElementById('sigStatus').textContent = '✅ Signature active';
+          document.getElementById('sigStatus').className   = 'text-xs text-green-600';
+        }
+      } catch (err) { console.error('Could not load signature:', err); }
+    }
+
+    document.getElementById('signatureFile').addEventListener('change', function () {
+      const file = this.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById('sigPreview').src = e.target.result;
+        document.getElementById('sigPreview').classList.remove('hidden');
+        document.getElementById('sigPlaceholder').classList.add('hidden');
+        document.getElementById('sigStatus').textContent = 'Preview — not saved yet';
+        document.getElementById('sigStatus').className   = 'text-xs text-amber-500';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    async function saveSignature() {
+      const file = document.getElementById('signatureFile').files[0];
+      if (!file) { showSigMsg('Please select a signature image first.', false); return; }
+
+      const btn = document.getElementById('saveSigBtn');
+      btn.disabled = true; btn.textContent = 'Saving...';
+
+      const reader = new FileReader();
+      reader.onload = async e => {
+        const signatureData = e.target.result;
+        try {
+          const res  = await fetch('http://localhost:5000/api/files/signature', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify({ signatureData })
+          });
+          const data = await res.json();
+          if (data.success) {
+            localStorage.setItem('signatureData', signatureData);
+            showSigMsg('Signature saved! It will be stamped on PDFs you approve.', true);
+            document.getElementById('sigStatus').textContent = '✅ Signature active';
+            document.getElementById('sigStatus').className   = 'text-xs text-green-600';
+          } else {
+            showSigMsg(data.message || 'Failed to save.', false);
+          }
+        } catch (err) { showSigMsg('Error connecting to server.', false); }
+        finally { btn.disabled = false; btn.textContent = 'Save Signature'; }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function showSigMsg(msg, success) {
+      const box = document.getElementById('sigMsg');
+      box.textContent = msg;
+      box.className = `p-3 rounded-lg text-sm font-medium text-center ${success ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`;
+      box.classList.remove('hidden');
+      setTimeout(() => box.classList.add('hidden'), 5000);
+    }
+
+    // ═══ Load files ═══
+    async function loadFiles() {
+      try {
+        const res  = await fetch('http://localhost:5000/api/files/assigned', { headers: { 'Authorization': 'Bearer ' + token } });
+        const data = await res.json();
+        if (data.success) {
+          allFiles = data.files;
+          renderFiles(allFiles);
+          renderHistory();
+          updateCounts();
+        }
+      } catch (err) {
+        document.getElementById('file-list').innerHTML = "<p class='text-red-500 text-center py-4'>Error loading files.</p>";
+      }
+    }
+
+    // ═══ Render assigned files — 4 cols, no Notes, clean buttons ═══
+    function renderFiles(files) {
+      const list        = document.getElementById('file-list');
+      const activeFiles = files.filter(f => !f.status || f.status === 'pending');
+// Revised files should go to history, not disappear
+      if (activeFiles.length === 0) {
+        list.innerHTML = "<p class='text-gray-400 py-6 text-sm text-center'>No pending files.</p>";
+        return;
+      }
+      list.innerHTML = '';
+      activeFiles.forEach(file => {
+        const isRevised    = file.status === 'revised';
+        const hodReplyHtml = file.hodReply
+          ? `<div class="text-xs bg-teal-50 border border-teal-100 rounded px-2 py-1 text-teal-700">${file.hodReply}</div>`
+          : `<span class="text-gray-300 text-xs">—</span>`;
+
+        list.innerHTML += `
+          <div class="grid grid-cols-4 gap-3 items-center py-3 border-b border-gray-50 hover:bg-gray-50 transition text-sm">
+            <div>
+              <span class="font-medium text-gray-800 truncate block" title="${file.fileName}">
+                <span class="text-gray-300 mr-1">▪</span>${file.fileName}
+              </span>
+              ${isRevised ? `<span class="text-xs bg-teal-50 text-teal-600 border border-teal-100 px-1.5 py-0.5 rounded-full">Revised v${file.versions?.length || 1}</span>` : ''}
+            </div>
+            <span class="text-gray-400 text-xs">${new Date(file.createdAt).toLocaleDateString()}</span>
+            <div>${hodReplyHtml}</div>
+            <div class="flex gap-1.5 flex-wrap">
+              <a href="${file.fileUrl}" target="_blank"
+                class="border border-gray-300 text-gray-600 px-2.5 py-1 rounded text-xs hover:border-teal-400 hover:text-teal-600 transition font-medium">
+                View
+              </a>
+              <button onclick="approveFile('${file._id}')"
+                class="border border-gray-300 text-gray-600 px-2.5 py-1 rounded text-xs hover:border-green-400 hover:text-green-600 transition font-medium">
+                Approve
+              </button>
+              <button onclick="rejectFile('${file._id}')"
+                class="border border-gray-300 text-gray-600 px-2.5 py-1 rounded text-xs hover:border-red-400 hover:text-red-500 transition font-medium">
+                Reject
+              </button>
+              <button onclick="openReviseModal('${file._id}')"
+                class="border border-gray-300 text-gray-600 px-2.5 py-1 rounded text-xs hover:border-amber-400 hover:text-amber-600 transition font-medium">
+                Revise
+              </button>
+            </div>
+          </div>`;
+      });
+    }
+
+    // ═══ History row builder ═══
+   // ═══ History row builder ═══
+    function buildHistoryRow(file) {
+      const badge =
+        file.status === 'approved'
+          ? `<span class="text-xs font-semibold text-green-700 bg-green-50 border border-green-100 px-2 py-0.5 rounded-full">Approved</span>`
+          : file.status === 'rejected'
+          ? `<span class="text-xs font-semibold text-red-600 bg-red-50 border border-red-100 px-2 py-0.5 rounded-full">Rejected</span>`
+          : `<span class="text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-100 px-2 py-0.5 rounded-full">Revised</span>`;
+      const viewLink =
+        file.status === 'revised'
+          ? `<a href="${file.revisedFileUrl}" target="_blank" class="text-teal-600 text-xs hover:underline font-medium">Revised File</a>`
+          : file.signedFileUrl
+          ? `<a href="${file.signedFileUrl}" target="_blank" class="text-teal-600 text-xs hover:underline font-medium">Signed PDF</a>`
+          : `<a href="${file.fileUrl}" target="_blank" class="text-teal-600 text-xs hover:underline font-medium">View</a>`;
+      return `
+        <div class="grid grid-cols-4 items-center py-3 border-b border-gray-50 hover:bg-gray-50 transition text-sm">
+          <span class="text-gray-700 font-medium truncate">${file.fileName}</span>
+          <span>${badge}</span>
+          <span>${viewLink}</span>
+          <span class="text-gray-400 text-xs">${new Date(file.updatedAt).toLocaleDateString()}</span>
+        </div>`;
+    }
+
+    // ═══ Render history — 3 visible, rest in toggle, search works ═══
+    function renderHistory() {
+      const list      = document.getElementById('history-list');
+      const extraList = document.getElementById('history-extra');
+      const toggleBtn = document.getElementById('historyToggleBtn');
+
+    let done = allFiles.filter(f => f.status === 'approved' || f.status === 'rejected' || f.status === 'revised');
+      if (historySearchQuery) {
+        done = done.filter(f => f.fileName?.toLowerCase().includes(historySearchQuery));
+      }
+
+      if (done.length === 0) {
+        list.innerHTML = "<p class='text-gray-400 py-4 text-sm text-center'>No history yet.</p>";
+        extraList.innerHTML = '';
+        extraList.classList.add('hidden');
+        toggleBtn.classList.add('hidden');
+        return;
+      }
+
+      const first3 = done.slice(0, 3);
+      const rest   = done.slice(3);
+
+      list.innerHTML = first3.map(buildHistoryRow).join('');
+
+      if (rest.length > 0) {
+        extraList.innerHTML = rest.map(buildHistoryRow).join('');
+        toggleBtn.classList.remove('hidden');
+        toggleBtn.textContent = historyExtraVisible ? 'Show less ▴' : `Show ${rest.length} more ▾`;
+        historyExtraVisible ? extraList.classList.remove('hidden') : extraList.classList.add('hidden');
+      } else {
+        extraList.innerHTML = ''; extraList.classList.add('hidden'); toggleBtn.classList.add('hidden');
+      }
+    }
+
+    function toggleHistoryExtra() {
+      historyExtraVisible = !historyExtraVisible;
+      const extra     = document.getElementById('history-extra');
+      const toggleBtn = document.getElementById('historyToggleBtn');
+      const remaining = allFiles.filter(f => f.status === 'approved' || f.status === 'rejected').length - 3;
+      historyExtraVisible ? extra.classList.remove('hidden') : extra.classList.add('hidden');
+      toggleBtn.textContent = historyExtraVisible ? 'Show less ▴' : `Show ${remaining} more ▾`;
+    }
+
+    document.getElementById('historySearch').addEventListener('input', function () {
+      historySearchQuery = this.value.trim().toLowerCase();
+      renderHistory();
+    });
+
+    function updateCounts() {
+      document.getElementById('pending-count').textContent  = allFiles.filter(f => !f.status || f.status === 'pending').length;
+      document.getElementById('approved-count').textContent = allFiles.filter(f => f.status === 'approved').length;
+      document.getElementById('rejected-count').textContent = allFiles.filter(f => f.status === 'rejected').length;
+    }
+
+    async function approveFile(id) {
+      const btn = event.target;
+      btn.disabled = true; btn.textContent = 'Approving...';
+      try {
+        const res  = await fetch(`http://localhost:5000/api/files/${id}/approve`, { method: 'POST', headers: { 'Authorization': 'Bearer ' + token } });
+        const data = await res.json();
+        if (data.success) {
+          const f = allFiles.find(f => f._id === id);
+          if (f) { f.status = 'approved'; f.signedFileUrl = data.signedFileUrl; }
+          renderFiles(allFiles); renderHistory(); updateCounts();
+          alert(`✅ ${data.message}`);
+        } else { alert('❌ ' + data.message); }
+      } catch (err) { alert('Error approving file.'); }
+      finally { btn.disabled = false; btn.textContent = 'Approve'; }
+    }
+
+    async function rejectFile(id) {
+      const reason = prompt('Optional: Enter reason for rejection (or click OK to skip)');
+      try {
+        const res  = await fetch(`http://localhost:5000/api/files/${id}/reject`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ reason: reason || '' })
+        });
+        const data = await res.json();
+        if (data.success) {
+          const f = allFiles.find(f => f._id === id);
+          if (f) f.status = 'rejected';
+          renderFiles(allFiles); renderHistory(); updateCounts();
+        }
+      } catch (err) { alert('Error rejecting file.'); }
+    }
+
+    function openReviseModal(fileId) {
+      activeReviseFileId = fileId;
+      const file = allFiles.find(f => f._id === fileId);
+      if (file) {
+        document.getElementById('downloadOriginalBtn').href = file.fileUrl;
+        if (file.notes) {
+          document.getElementById('reviseNotesText').textContent = file.notes;
+          document.getElementById('reviseNotesBox').classList.remove('hidden');
+        } else {
+          document.getElementById('reviseNotesBox').classList.add('hidden');
+        }
+      }
+      document.getElementById('reviseModal').classList.remove('hidden');
+      document.getElementById('reviseFile').value    = '';
+      document.getElementById('reviseComment').value = '';
+      document.getElementById('reviseMsg').classList.add('hidden');
+      // Show signature warning if no signature saved
+      const hasSig = !!localStorage.getItem('signatureData');
+      document.getElementById('sigWarning').classList.toggle('hidden', hasSig);
+    }
+
+    function closeReviseModal() {
+      document.getElementById('reviseModal').classList.add('hidden');
+      activeReviseFileId = null;
+    }
+
+    async function submitRevision() {
+      const fileInput = document.getElementById('reviseFile');
+      const comment   = document.getElementById('reviseComment').value.trim();
+      if (!fileInput.files[0]) { showReviseMsg('Please select a revised PDF file.', false); return; }
+
+      // Check signature exists before allowing submission
+      const sigData = localStorage.getItem('signatureData');
+      if (!sigData) {
+        showReviseMsg('⚠️ Please save your digital signature first (Signatures section below).', false);
+        return;
+      }
+
+      const btn = document.getElementById('reviseSubmitBtn');
+      btn.disabled = true; btn.textContent = '⏳ Uploading & signing...';
+
+      const formData = new FormData();
+      formData.append('file', fileInput.files[0]);
+      formData.append('comment', comment);
+      // Send signature so backend can stamp it on the PDF
+      formData.append('signatureData', sigData);
+
+      try {
+        const res  = await fetch(`http://localhost:5000/api/files/${activeReviseFileId}/revise`, {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + token },
+          body: formData
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          // Update local file record
+          const f = allFiles.find(f => f._id === activeReviseFileId);
+          if (f) {
+            f.status          = 'revised';
+            f.revisedFileUrl  = data.revisedFileUrl; // signed+revised PDF URL from backend
+          }
+          showReviseMsg('✅ Revised file with your digital signature sent to HOD!', true);
+          renderFiles(allFiles); renderHistory(); updateCounts();
+          setTimeout(closeReviseModal, 2000);
+        } else {
+          showReviseMsg(data.message || data.error || 'Upload failed.', false);
+        }
+      } catch (err) {
+        showReviseMsg('Error connecting to server.', false);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Submit Revision';
+      }
+    }
+
+    function showReviseMsg(msg, success) {
+      const box = document.getElementById('reviseMsg');
+      box.textContent = msg;
+      box.className = `p-3 rounded-lg text-sm font-medium text-center ${success ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`;
+      box.classList.remove('hidden');
+    }
+
+    // Search (main file list)
+    const searchInput   = document.getElementById('searchInput');
+    const searchResults = document.getElementById('searchResults');
+    searchInput.addEventListener('input', function () {
+      const q = this.value.trim().toLowerCase();
+      if (!q) { searchResults.classList.add('hidden'); renderFiles(allFiles); return; }
+      const filtered = allFiles.filter(f => f.fileName?.toLowerCase().includes(q) || f.notes?.toLowerCase().includes(q));
+      if (filtered.length === 0) {
+        searchResults.innerHTML = `<div class="px-4 py-3 text-sm text-gray-400 text-center">No results for "<strong>${q}</strong>"</div>`;
+        searchResults.classList.remove('hidden'); renderFiles([]); return;
+      }
+      searchResults.innerHTML = '';
+      filtered.forEach(file => {
+        const item = document.createElement('div');
+        item.className = 'px-4 py-3 hover:bg-gray-50 cursor-pointer border-b border-gray-100';
+        item.innerHTML = `<p class="text-sm font-semibold text-gray-800">${file.fileName}</p><p class="text-xs text-gray-400">${new Date(file.createdAt).toLocaleDateString()}</p>`;
+        item.addEventListener('click', () => { window.open(file.fileUrl, '_blank'); searchInput.value = ''; searchResults.classList.add('hidden'); renderFiles(allFiles); });
+        searchResults.appendChild(item);
+      });
+      searchResults.classList.remove('hidden');
+      renderFiles(filtered);
+    });
+    document.addEventListener('click', e => {
+      if (!searchInput.contains(e.target) && !searchResults.contains(e.target))
+        searchResults.classList.add('hidden');
+    });
+
+    function signOut() { localStorage.clear(); window.location.href = 'login.html'; }
+
+    loadFiles();
+    loadSignature();
+  </script>
+</body>
+</html>

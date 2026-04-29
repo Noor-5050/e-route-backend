@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Signup - E-Route</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn { animation: fadeIn 0.7s ease-out; }
+
+    /* Password hints compact grid */
+    #passwordHint {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px 10px;
+      margin: -6px 0 10px 2px;
+    }
+    #passwordHint p { font-size: 0.71rem; margin: 0; }
+
+    #passwordMatchMsg { font-size: 0.75rem; margin: -8px 0 8px 2px; display: none; }
+
+    #errorMsg {
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #dc2626;
+      border-radius: 4px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      text-align: center;
+      margin-bottom: 14px;
+      display: none;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-cover bg-center bg-fixed flex items-center justify-between px-40"
+      style="background-image: url('images/bg.jpg');">
+
+  <!-- Dark overlay -->
+  <div class="fixed inset-0 bg-black/50 z-0"></div>
+
+  <!-- LEFT: Logo + Welcome text -->
+  <div class="relative z-10 flex flex-col items-start text-white max-w-sm">
+    <img src="images/logo.png" alt="GICW Logo"
+         class="w-28 h-28 object-contain mb-5 drop-shadow-lg">
+    <h1 class="text-3xl font-bold leading-snug drop-shadow-lg">
+      Welcome To<br>GICW E-Filing System
+    </h1>
+  </div>
+
+  <!-- RIGHT: Floating signup card -->
+  <div class="relative z-10 bg-white rounded shadow-2xl w-full max-w-sm p-10 animate-fadeIn">
+
+    <h2 class="text-2xl font-bold text-gray-900 mb-1">Sign Up</h2>
+    <p class="text-gray-400 text-sm mb-6">Govt. Islamia College for Women &mdash; E-Filing Portal</p>
+
+    <div id="errorMsg"></div>
+
+    <form id="signupForm" class="space-y-3">
+
+      <!-- Name -->
+      <div class="flex items-center bg-[#eef2f7] border border-[#d8dfe8] rounded px-3 py-2 focus-within:border-green-500 focus-within:ring-1 focus-within:ring-green-400 focus-within:bg-green-50 transition">
+        <span class="material-icons text-gray-400 text-lg mr-2">person</span>
+        <input id="signupName" type="text" placeholder="Full Name"
+               class="flex-1 bg-transparent outline-none text-sm text-gray-800 placeholder-gray-400">
+      </div>
+
+      <!-- Email -->
+      <div class="flex items-center bg-[#eef2f7] border border-[#d8dfe8] rounded px-3 py-2 focus-within:border-green-500 focus-within:ring-1 focus-within:ring-green-400 focus-within:bg-green-50 transition">
+        <span class="material-icons text-gray-400 text-lg mr-2">email</span>
+        <input id="signupEmail" type="email" placeholder="Email"
+               class="flex-1 bg-transparent outline-none text-sm text-gray-800 placeholder-gray-400">
+      </div>
+
+      <!-- Password -->
+      <div class="flex items-center bg-[#eef2f7] border border-[#d8dfe8] rounded px-3 py-2 focus-within:border-green-500 focus-within:ring-1 focus-within:ring-green-400 focus-within:bg-green-50 transition">
+        <span class="material-icons text-gray-400 text-lg mr-2">lock</span>
+        <input id="signupPassword" type="password" placeholder="Password"
+               class="flex-1 bg-transparent outline-none text-sm text-gray-800 placeholder-gray-400">
+      </div>
+
+      <!-- Password hints -->
+      <div id="passwordHint">
+        <p id="hint-length"  class="text-red-500">&#9711; At least 8 characters</p>
+        <p id="hint-upper"   class="text-red-500">&#9711; At least 1 uppercase</p>
+        <p id="hint-number"  class="text-red-500">&#9711; At least 1 number</p>
+        <p id="hint-special" class="text-red-500">&#9711; At least 1 special char</p>
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="flex items-center bg-[#eef2f7] border border-[#d8dfe8] rounded px-3 py-2 focus-within:border-green-500 focus-within:ring-1 focus-within:ring-green-400 focus-within:bg-green-50 transition">
+        <span class="material-icons text-gray-400 text-lg mr-2">lock</span>
+        <input id="signupConfirmPassword" type="password" placeholder="Confirm Password"
+               class="flex-1 bg-transparent outline-none text-sm text-gray-800 placeholder-gray-400">
+      </div>
+      <p id="passwordMatchMsg"></p>
+
+      <!-- Department -->
+      <div class="flex items-center bg-[#eef2f7] border border-[#d8dfe8] rounded px-3 py-2 focus-within:border-green-500 focus-within:ring-1 focus-within:ring-green-400 focus-within:bg-green-50 transition">
+        <span class="material-icons text-gray-400 text-lg mr-2">business</span>
+        <input id="signupDepartment" type="text" placeholder="Department (e.g. Computer Science)"
+               class="flex-1 bg-transparent outline-none text-sm text-gray-800 placeholder-gray-400">
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" id="submitBtn"
+        class="w-full bg-green-600 hover:bg-green-700 disabled:bg-green-300 text-white font-bold py-3 rounded tracking-widest uppercase text-sm transition mt-2">
+        Sign Up
+      </button>
+    </form>
+
+    <a href="login.html" class="block text-center text-green-600 hover:underline text-sm mt-4">
+      Already have an account? Login
+    </a>
+  </div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+
+    const passwordInput = document.getElementById('signupPassword');
+    const confirmInput  = document.getElementById('signupConfirmPassword');
+    const passwordHint  = document.getElementById('passwordHint');
+    const matchMsg      = document.getElementById('passwordMatchMsg');
+    const errorMsg      = document.getElementById('errorMsg');
+
+    // ✅ Password strength hints
+    passwordInput.addEventListener('input', () => {
+      const val = passwordInput.value;
+      passwordHint.classList.remove('hidden');
+
+      const checks = {
+        length:  val.length >= 8,
+        upper:   /[A-Z]/.test(val),
+        number:  /[0-9]/.test(val),
+        special: /[!@#$%^&*]/.test(val)
+      };
+
+      document.getElementById('hint-length').textContent  = (checks.length  ? '✅' : '⚪') + ' At least 8 characters';
+      document.getElementById('hint-upper').textContent   = (checks.upper   ? '✅' : '⚪') + ' At least 1 uppercase letter';
+      document.getElementById('hint-number').textContent  = (checks.number  ? '✅' : '⚪') + ' At least 1 number';
+      document.getElementById('hint-special').textContent = (checks.special ? '✅' : '⚪') + ' At least 1 special character (!@#$%^&*)';
+
+      ['hint-length','hint-upper','hint-number','hint-special'].forEach((id, i) => {
+        document.getElementById(id).className =
+          'text-xs ' + (Object.values(checks)[i] ? 'text-green-600' : 'text-red-500');
+      });
+    });
+
+    // ✅ Password match
+    confirmInput.addEventListener('input', () => {
+      matchMsg.classList.remove('hidden');
+      if (confirmInput.value === passwordInput.value) {
+        matchMsg.textContent = '✅ Passwords match';
+        matchMsg.className = 'text-xs px-1 text-green-600';
+      } else {
+        matchMsg.textContent = '❌ Passwords do not match';
+        matchMsg.className = 'text-xs px-1 text-red-500';
+      }
+    });
+
+    // ✅ Form submit
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const name       = document.getElementById('signupName').value.trim();
+      const email      = document.getElementById('signupEmail').value.trim();
+      const password   = passwordInput.value;
+      const confirm    = confirmInput.value;
+      const department = document.getElementById('signupDepartment').value.trim();
+      const role       = 'Teacher'; // ✅ Always Teacher — no dropdown needed
+
+      errorMsg.classList.add('hidden');
+
+      if (!name || !email || !password || !confirm || !department) {
+        showError('Please fill in all fields!');
+        return;
+      }
+
+      const strongPassword =
+        password.length >= 8 &&
+        /[A-Z]/.test(password) &&
+        /[0-9]/.test(password) &&
+        /[!@#$%^&*]/.test(password);
+
+      if (!strongPassword) {
+        showError('Password does not meet the requirements.');
+        return;
+      }
+
+      if (password !== confirm) {
+        showError('Passwords do not match!');
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Signing up...';
+
+      try {
+        const response = await fetch('http://localhost:5000/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password, department, role })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          alert('✅ Registered successfully! Please login.');
+          window.location.href = 'login.html';
+        } else {
+          showError(data.error || data.message);
+          btn.disabled = false;
+          btn.textContent = 'Sign Up';
+        }
+      } catch (error) {
+        console.error(error);
+        showError('Server error - Check if backend is running on port 5000');
+        btn.disabled = false;
+        btn.textContent = 'Sign Up';
+      }
+    });
+
+    function showError(msg) {
+      errorMsg.textContent = '❌ ' + msg;
+      errorMsg.classList.remove('hidden');
+    }
+  });
+  </script>
+</body>
+</html>

@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>E-Route Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="font-sans text-gray-800 bg-gray-100">
+
+  <!-- Auth guard — unchanged -->
+  <script>
+    const token = localStorage.getItem('token');
+    const role  = localStorage.getItem('userRole');
+    if (!token) window.location.href = 'login.html';
+    if (role && role.toLowerCase() !== 'hod') window.location.href = 'teacher-dashboard.html';
+  </script>
+
+  <!-- ═══════════════════════════════════════
+       TOP NAVBAR (HEC style — white bar)
+  ═══════════════════════════════════════ -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 h-14 flex items-center px-6 justify-between shadow-sm">
+    <!-- Left: Logo + Title -->
+    <div class="flex items-center gap-3">
+      <img src="images/logo.png" alt="E-Route Logo" class="w-8 h-8 rounded">
+      <div>
+        <span class="text-base font-bold text-gray-800 leading-none">E-Route</span>
+        <p class="text-[11px] text-gray-400 leading-none">Inter-Department File System</p>
+      </div>
+    </div>
+
+    <!-- Right: Search + Greeting + Avatar -->
+    <div class="flex items-center gap-5">
+      <!-- Search -->
+      <div class="relative">
+        <div class="flex items-center bg-gray-100 border border-gray-200 rounded-full px-4 py-1.5 gap-2">
+          <span class="text-gray-400 text-sm">🔍</span>
+          <input type="text" id="searchInput" placeholder="Search files or teachers..."
+            class="bg-transparent outline-none text-sm text-gray-700 w-56"/>
+        </div>
+        <div id="searchResults"
+          class="hidden absolute top-10 right-0 w-full min-w-[320px] bg-white border border-gray-200 rounded-xl shadow-xl z-50 max-h-72 overflow-y-auto">
+        </div>
+      </div>
+
+
+      <!-- Avatar -->
+      <a href="profile.html">
+        <img id="topbarPic" src="images/profile.jpeg" alt="Profile"
+          class="w-9 h-9 rounded-full cursor-pointer object-cover border-2 border-gray-300 hover:border-teal-400 transition"/>
+      </a>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════
+       PAGE LAYOUT (below fixed navbar)
+  ═══════════════════════════════════════ -->
+  <div class="flex h-screen pt-14 overflow-hidden">
+
+    <!-- ═══════════════════════════════════
+         SIDEBAR — collapsed (icons only), expands on hover
+    ═══════════════════════════════════ -->
+    <aside class="group w-14 hover:w-56 bg-white border-r border-gray-200 flex flex-col py-4 flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out">
+      <nav class="space-y-0.5 px-2">
+
+        <a href="hod-dashboard.html"
+          class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-teal-600 bg-teal-50 font-semibold text-sm whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">🏠</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Dashboard</span>
+        </a>
+
+        <a href="track.html"
+          class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">📈</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Track Files</span>
+      </a>
+
+        <a href="admin.html"
+          class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">⚙️</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Admin Controls</span>
+        </a>
+
+        <a href="notifications.html"
+          class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">🔔</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Notifications</span>
+        </a>
+
+        <div class="border-t border-gray-100 my-3"></div>
+
+        <a href="#" onclick="signOut()"
+          class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-500 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">🚪</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Sign Out</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- ═══════════════════════════════════
+         MAIN SCROLLABLE CONTENT
+    ═══════════════════════════════════ -->
+    <main class="flex-1 overflow-y-auto bg-gray-100">
+
+      <!-- Announcements ticker (green bar, HEC style) -->
+      <div class="bg-teal-600 text-white px-6 py-2.5 flex items-center gap-4 text-sm">
+        <span class="bg-white text-teal-700 font-bold px-3 py-1 rounded text-xs shrink-0 whitespace-nowrap">
+          📢 Announcements
+        </span>
+        <span class="truncate opacity-90 text-xs">
+          Welcome to E-Route — Assign files to teachers, track progress, and manage inter-departmental transfers digitally.
+        </span>
+      </div>
+
+      <div class="p-6 space-y-5">
+
+        <!-- Welcome Banner (HEC-style green gradient) -->
+        <div class="relative overflow-hidden rounded-xl text-white flex justify-between items-center px-8 py-7"
+          style="background: linear-gradient(135deg, #064e3b 0%, #065f46 40%, #059669 100%);">
+          <!-- Decorative background shapes -->
+          <div class="absolute right-52 top-0 w-56 h-56 rounded-full bg-white/5 pointer-events-none"></div>
+          <div class="absolute right-24 -bottom-12 w-40 h-40 rounded-full bg-white/5 pointer-events-none"></div>
+          <div class="absolute right-80 bottom-0 w-24 h-24 rounded-full bg-white/5 pointer-events-none"></div>
+
+          <div class="relative z-10">
+            <p class="text-sm font-light opacity-75 mb-1">Welcome back!</p>
+            <h2 class="text-2xl font-bold uppercase tracking-wide" id="hodNameBanner"></h2>
+            <p class="text-xs opacity-60 mt-1">Head of Department — E-Route File Portal</p>
+            <button onclick="openAssignModal()"
+              class="mt-4 bg-white text-teal-800 px-5 py-2 rounded-lg font-semibold hover:bg-gray-50 transition text-sm shadow">
+              + Assign New File
+            </button>
+          </div>
+
+          <div class="relative z-10 text-[80px] opacity-20 select-none pr-4">📂</div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex flex-col items-center">
+            <p id="stat-total" class="text-3xl font-bold text-teal-600">0</p>
+            <p class="text-xs text-gray-400 mt-1 uppercase tracking-wide font-medium">Total Files</p>
+          </div>
+          <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex flex-col items-center">
+            <p id="stat-pending" class="text-3xl font-bold text-amber-500">0</p>
+            <p class="text-xs text-gray-400 mt-1 uppercase tracking-wide font-medium">Pending</p>
+          </div>
+          <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex flex-col items-center">
+            <p id="stat-approved" class="text-3xl font-bold text-green-600">0</p>
+            <p class="text-xs text-gray-400 mt-1 uppercase tracking-wide font-medium">Approved</p>
+          </div>
+          <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex flex-col items-center">
+            <p id="stat-rejected" class="text-3xl font-bold text-red-500">0</p>
+            <p class="text-xs text-gray-400 mt-1 uppercase tracking-wide font-medium">Rejected</p>
+          </div>
+        </div>
+
+        <!-- Bottom: Recent Files + Calendar -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+          <!-- Recent File Assignments table -->
+          <section class="lg:col-span-2 bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="text-sm font-bold text-gray-700 uppercase tracking-wide">Recent File Assignments</h2>
+              <button onclick="location.href='track.html'"
+                class="text-teal-600 hover:text-teal-800 text-sm font-semibold transition">
+                View All →
+              </button>
+            </div>
+            <!-- Column headers -->
+            <div class="grid grid-cols-5 text-xs font-semibold text-gray-400 uppercase tracking-wide pb-2 border-b border-gray-100">
+              <span>File Name</span>
+              <span>Teacher</span>
+              <span>Department</span>
+              <span>Date</span>
+              <span>Time</span>
+            </div>
+            <div id="recentFiles" class="space-y-0.5 mt-2">
+              <p class="text-gray-400 py-6 text-sm text-center">Loading...</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+  <!-- end flex wrapper -->
+
+   <!-- ═══════════════════════════════════════
+       ASSIGN FILE MODAL POPUP
+  ═══════════════════════════════════════ -->
+  <div id="assignModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+
+      <!-- Modal Header -->
+      <div class="bg-gradient-to-r from-teal-700 to-teal-500 px-6 py-5 flex items-center justify-between">
+        <div>
+          <p class="text-teal-100 text-xs font-light">E-Route File Portal</p>
+          <h3 class="text-white text-lg font-bold">Assign File to Teacher</h3>
+        </div>
+        <button onclick="closeAssignModal()" class="text-white/70 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 space-y-4">
+
+        <div id="assignMessage" class="hidden p-3 rounded-lg text-sm font-medium text-center"></div>
+
+        <form id="assignForm" class="space-y-4">
+
+          <!-- File Upload -->
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5">File <span class="text-red-400">*</span></label>
+            <input type="file" id="fileInput" name="file" accept=".pdf,.doc,.docx"
+              class="block w-full text-sm text-gray-700
+                     file:mr-4 file:py-2 file:px-4
+                     file:rounded-lg file:border-0
+                     file:text-sm file:font-semibold
+                     file:bg-teal-600 file:text-white
+                     hover:file:bg-teal-700
+                     cursor-pointer border border-gray-200 rounded-xl bg-gray-50" required/>
+            <div id="filePreview" class="mt-1.5 text-xs text-teal-600 font-medium"></div>
+          </div>
+
+          <!-- Department Dropdown -->
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Department <span class="text-red-400">*</span></label>
+            <select id="department" name="department"
+              class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-400" required>
+              <option value="">Select Department</option>
+            </select>
+          </div>
+
+          <!-- Teacher Dropdown -->
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Teacher <span class="text-red-400">*</span></label>
+            <select id="teacherId" name="teacherId"
+              class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-400" required>
+              <option value="">Select Department First</option>
+            </select>
+          </div>
+
+          <!-- Notes -->
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Notes</label>
+            <textarea id="notes" name="notes" rows="3"
+              class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-400 resize-none"
+              placeholder="Add instructions for the teacher..."></textarea>
+          </div>
+
+          <!-- Buttons -->
+          <div class="flex gap-3 pt-1">
+            <button type="button" onclick="resetForm()"
+              class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2.5 px-4 rounded-xl font-semibold text-sm transition">
+              Clear
+            </button>
+            <button type="submit" id="submitBtn"
+              class="flex-1 bg-teal-600 hover:bg-teal-700 text-white py-2.5 px-4 rounded-xl font-semibold text-sm transition">
+              🚀 Upload & Assign
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ALL SCRIPTS ═══ -->
+  <!-- first dead script block removed — all logic consolidated below -->
+
+  <!-- ═══════════════════════════════════════
+       ALL JAVASCRIPT — UNCHANGED FROM ORIGINAL
+  ═══════════════════════════════════════ -->
+  <script>
+    // Set HOD name in both navbar and banner
+    const storedName = localStorage.getItem('userName') || 'HOD';
+    document.getElementById('hodNameBanner').textContent = storedName;
+
+    // Load saved profile picture
+    const savedPic = localStorage.getItem('profilePic');
+    if (savedPic) document.getElementById('topbarPic').src = savedPic;
+
+    function signOut() { localStorage.clear(); window.location.href = 'login.html'; }
+
+    let allFiles        = [];
+    let assignmentDates = new Set();
+
+    async function loadRecentFiles() {
+      try {
+        const res  = await fetch('http://localhost:5000/api/files', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') } });
+        const data = await res.json();
+        if (data.success) {
+          allFiles = data.files;
+
+          allFiles.forEach(f => {
+            if (f.createdAt) {
+              const d = new Date(f.createdAt);
+              assignmentDates.add(`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`);
+            }
+          });
+
+          document.getElementById('stat-total').textContent    = allFiles.length;
+          document.getElementById('stat-pending').textContent  = allFiles.filter(f => !f.status || f.status === 'pending').length;
+          document.getElementById('stat-approved').textContent = allFiles.filter(f => f.status === 'approved').length;
+          document.getElementById('stat-rejected').textContent = allFiles.filter(f => f.status === 'rejected').length;
+
+          renderRecentFiles(allFiles.slice(0, 5));
+        }
+      } catch (err) {
+        document.getElementById('recentFiles').innerHTML = "<p class='text-red-400 py-4 text-sm text-center'>Error loading files. Make sure backend is running.</p>";
+      }
+    }
+
+    function renderRecentFiles(files) {
+      const container = document.getElementById('recentFiles');
+      if (files.length === 0) {
+        container.innerHTML = "<p class='text-gray-400 py-6 text-sm text-center'>No files found.</p>";
+        return;
+      }
+      container.innerHTML = '';
+      files.forEach(file => {
+        const sc = file.status === 'approved' ? 'text-green-600 bg-green-50 border-green-100'
+                 : file.status === 'rejected' ? 'text-red-500 bg-red-50 border-red-100'
+                 : 'text-amber-500 bg-yellow-50 border-yellow-100';
+        const sl = file.status === 'approved' ? 'Approved'
+                 : file.status === 'rejected' ? 'Rejected' : 'Pending';
+        container.innerHTML += `
+          <div class="grid grid-cols-5 gap-2 items-center py-3 border-b border-gray-50 hover:bg-gray-50 transition text-sm rounded">
+            <span class="font-semibold text-gray-700 truncate" title="${file.fileName}">📄 ${file.fileName}</span>
+            <span class="text-gray-600">${file.teacher?.name || 'N/A'}</span>
+            <span class="text-gray-400">${file.department || '—'}</span>
+            <span class="text-gray-500 text-xs">${file.createdAt ? new Date(file.createdAt).toLocaleDateString('en-PK') : '—'}</span>
+            <span class="text-gray-500 text-xs">${file.createdAt ? new Date(file.createdAt).toLocaleTimeString('en-PK', {hour:'2-digit', minute:'2-digit'}) : '—'}</span>
+          </div>`;
+      });
+    }
+
+    // Search
+    const searchInput   = document.getElementById('searchInput');
+    const searchResults = document.getElementById('searchResults');
+
+    searchInput.addEventListener('input', function () {
+      const q = this.value.trim().toLowerCase();
+      if (!q) { searchResults.classList.add('hidden'); renderRecentFiles(allFiles.slice(0, 5)); return; }
+
+      const filtered = allFiles.filter(f =>
+        f.fileName?.toLowerCase().includes(q) ||
+        f.teacher?.name?.toLowerCase().includes(q) ||
+        f.department?.toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        searchResults.innerHTML = `<div class="px-4 py-3 text-sm text-gray-400 text-center">No results for "<strong>${q}</strong>"</div>`;
+        searchResults.classList.remove('hidden');
+        renderRecentFiles([]);
+        return;
+      }
+
+      searchResults.innerHTML = '';
+      filtered.forEach(file => {
+        const sc   = file.status === 'approved' ? 'text-green-600'
+                   : file.status === 'rejected' ? 'text-red-500' : 'text-amber-500';
+        const item = document.createElement('div');
+        item.className = 'px-4 py-3 hover:bg-gray-50 cursor-pointer border-b border-gray-100 flex justify-between items-center';
+        item.innerHTML = `
+          <div>
+            <p class="text-sm font-semibold text-gray-800">${file.fileName}</p>
+            <p class="text-xs text-gray-400">${file.teacher?.name || 'N/A'} • ${file.department || ''}</p>
+          </div>
+          <span class="text-xs font-semibold ${sc}">${file.status || 'Pending'}</span>`;
+        item.addEventListener('click', () => {
+          window.open(file.fileUrl, '_blank');
+          searchInput.value = '';
+          searchResults.classList.add('hidden');
+          renderRecentFiles(allFiles.slice(0, 5));
+        });
+        searchResults.appendChild(item);
+      });
+
+      searchResults.classList.remove('hidden');
+      renderRecentFiles(filtered.slice(0, 5));
+    });
+
+    document.addEventListener('click', e => {
+      if (!searchInput.contains(e.target) && !searchResults.contains(e.target))
+        searchResults.classList.add('hidden');
+    });
+
+    searchInput.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        searchResults.classList.add('hidden');
+        searchInput.value = '';
+        renderRecentFiles(allFiles.slice(0, 5));
+      }
+    });
+  // ═══════════════════════════════════════
+    // ASSIGN FILE MODAL FUNCTIONS
+    // ═══════════════════════════════════════
+
+    // Modal open/close
+    function openAssignModal() {
+      document.getElementById('assignModal').classList.remove('hidden');
+      loadDepartments();
+    }
+
+    function closeAssignModal() {
+      document.getElementById('assignModal').classList.add('hidden');
+      resetAssignForm();
+    }
+
+    // Close modal when clicking backdrop
+    document.getElementById('assignModal').addEventListener('click', function(e) {
+      if (e.target === this) closeAssignModal();
+    });
+
+    // Load departments from backend
+    async function loadDepartments() {
+      const select = document.getElementById('department');
+      select.innerHTML = '<option value="">Loading...</option>';
+      
+      try {
+        const token = localStorage.getItem('token');
+        console.log('Loading departments with token:', token);
+        
+        const res = await fetch('http://localhost:5000/api/departments', {
+          headers: { 
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        const data = await res.json();
+        console.log('Departments response:', data);
+        
+        select.innerHTML = '<option value="">Select Department</option>';
+        // Backend returns array of dept strings or objects
+        const depts = Array.isArray(data) ? data : (data.departments || []);
+        if (depts.length > 0) {
+          depts.forEach(dept => {
+            const option = document.createElement('option');
+            // backend returns {name: "CS"} objects
+            const deptName = typeof dept === 'string' ? dept : (dept.name || dept);
+            option.value = deptName;
+            option.textContent = deptName;
+            select.appendChild(option);
+          });
+        } else {
+          select.innerHTML = '<option value="">No departments found — teachers must sign up first</option>';
+        }
+      } catch (err) {
+        console.error('Failed to load departments:', err);
+        select.innerHTML = '<option value="">Error loading</option>';
+      }
+    }
+
+    // When department changes, load teachers
+    document.getElementById('department').addEventListener('change', async function () {
+      const department = this.value;
+      const teacherSelect = document.getElementById('teacherId');
+      teacherSelect.innerHTML = '<option value="">Loading...</option>';
+
+      if (!department) {
+        teacherSelect.innerHTML = '<option value="">Select Department First</option>';
+        return;
+      }
+
+      try {
+        const token = localStorage.getItem('token');
+        console.log('Loading teachers for department:', department);
+        console.log('Token:', token);
+        
+        const res = await fetch(`http://localhost:5000/api/teachers?department=${encodeURIComponent(department)}`, {
+          headers: { 
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        const data = await res.json();
+        console.log('Teachers response:', data);
+        
+        teacherSelect.innerHTML = '<option value="">Select Teacher</option>';
+
+        const teachers = data.teachers || data.users || [];
+        if (teachers.length > 0) {
+          teachers.forEach(teacher => {
+            const option = document.createElement('option');
+            option.value = teacher._id;
+            option.textContent = teacher.name;
+            teacherSelect.appendChild(option);
+          });
+        } else {
+          teacherSelect.innerHTML = '<option value="">No teachers in this department</option>';
+        }
+      } catch (err) {
+        console.error('Failed to load teachers:', err);
+        teacherSelect.innerHTML = '<option value="">Error loading</option>';
+      }
+    });
+
+    // File preview
+    document.getElementById('fileInput').addEventListener('change', function (e) {
+      const file = e.target.files[0];
+      document.getElementById('filePreview').textContent = file
+        ? `${file.name} (${(file.size / 1024).toFixed(1)} KB)` : '';
+    });
+
+    // Form submit
+    document.getElementById('assignForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      const file       = document.getElementById('fileInput').files[0];
+      const department = document.getElementById('department').value;
+      const teacherId  = document.getElementById('teacherId').value;
+      const notes      = document.getElementById('notes').value;
+
+      if (!file || !department || !teacherId) {
+        showAssignMessage('Please fill all required fields', 'error');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('department', department);
+      formData.append('teacherId', teacherId);
+      formData.append('notes', notes);
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled    = true;
+      btn.textContent = '⏳ Uploading...';
+
+      try {
+        const res  = await fetch('http://localhost:5000/api/assign/upload', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') },
+          body: formData
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          showAssignMessage('✅ File uploaded & assigned successfully!', 'success');
+          setTimeout(() => { 
+            resetAssignForm(); 
+            closeAssignModal(); 
+            loadRecentFiles(); // Refresh the files list
+          }, 2000);
+        } else {
+          showAssignMessage(data.error || 'Upload failed', 'error');
+        }
+      } catch (error) {
+        showAssignMessage('Server error', 'error');
+      } finally {
+        btn.disabled    = false;
+        btn.textContent = '🚀 Upload & Assign';
+      }
+    });
+
+    function showAssignMessage(text, type) {
+      const msg = document.getElementById('assignMessage');
+      msg.textContent = text;
+      msg.className   = `p-3 rounded-lg text-sm font-medium text-center ${
+        type === 'success'
+          ? 'bg-green-100 text-green-800 border border-green-200'
+          : 'bg-red-100 text-red-800 border border-red-200'
+      }`;
+      msg.classList.remove('hidden');
+      setTimeout(() => msg.classList.add('hidden'), 5000);
+    }
+
+    function resetAssignForm() {
+      document.getElementById('assignForm').reset();
+      document.getElementById('filePreview').textContent = '';
+      document.getElementById('assignMessage').classList.add('hidden');
+      document.getElementById('teacherId').innerHTML = '<option value="">Select Department First</option>';
+    }
+
+    // ── Initial page load ──
+    loadRecentFiles();
+  </script>
+</body>
+</html>

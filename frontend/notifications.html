@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Notifications - E-Route</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="font-sans text-gray-800 bg-gray-100">
+  <script>if (!localStorage.getItem('token')) window.location.href = 'login.html';</script>
+  <!-- ═══ TOP NAVBAR ═══ -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 h-14 flex items-center px-6 justify-between shadow-sm">
+    <div class="flex items-center gap-3">
+      <img src="images/logo.png" alt="Logo" class="w-8 h-8 rounded">
+      <div>
+        <span class="text-base font-bold text-gray-800 leading-none">E-Route</span>
+        <p class="text-[11px] text-gray-400 leading-none">Inter-Department File System</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="relative">
+        <button onclick="toggleDropdown()" class="focus:outline-none">
+          <img id="navAvatar" src="images/profile.jpeg" alt="Avatar"
+            class="w-9 h-9 rounded-full object-cover border-2 border-gray-300 hover:border-teal-400 transition"/>
+        </button>
+        <div id="avatarDropdown" class="hidden absolute right-0 top-12 w-72 bg-white rounded-xl shadow-2xl border border-gray-100 overflow-hidden z-50">
+          <div class="bg-gradient-to-r from-teal-700 to-teal-500 px-5 py-4 flex items-center gap-3">
+            <img id="dropAvatar" src="images/profile.jpeg" class="w-12 h-12 rounded-full object-cover border-2 border-white/50"/>
+            <div><p class="text-white font-bold text-sm" id="dropName">—</p><p class="text-teal-100 text-xs" id="dropEmail">—</p></div>
+          </div>
+          <div class="py-2">
+            <a href="profile.html" class="flex items-center gap-3 px-5 py-3 hover:bg-gray-50 text-sm text-gray-700">
+              <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+              <div><p class="font-medium">My Profile</p><p class="text-xs text-gray-400">Account settings</p></div>
+            </a>
+            <hr class="border-gray-100 mx-4"/>
+            <button onclick="doSignOut()" class="w-full flex items-center gap-3 px-5 py-3 hover:bg-red-50 text-sm text-red-500">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+              <div class="text-left"><p class="font-semibold">Logout</p><p class="text-xs text-red-400">Return to login</p></div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <!-- ═══ PAGE LAYOUT ═══ -->
+  <div class="flex h-screen pt-14 overflow-hidden">
+    <!-- SIDEBAR -->
+    <aside class="group w-14 hover:w-56 bg-white border-r border-gray-200 flex flex-col py-4 flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out">
+      <nav class="space-y-0.5 px-2">
+        <a href="hod-dashboard.html" class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">🏠</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Dashboard</span>
+        </a>
+        <a href="track.html" class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">📈</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Track Files</span>
+        </a>
+        <a href="assign.html" class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">📤</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Assign File</span>
+        </a>
+        <a href="admin.html" class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">⚙️</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Admin Controls</span>
+        </a>
+        <a href="notifications.html" class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-teal-600 bg-teal-50 font-semibold text-sm whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">🔔</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Notifications</span>
+        </a>
+        <div class="border-t border-gray-100 my-3"></div>
+        <button onclick="doSignOut()" class="w-full flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-500 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">🚪</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Sign Out</span>
+        </button>
+      </nav>
+    </aside>
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 overflow-y-auto bg-gray-100 p-6">
+      <div class="space-y-5 max-w-5xl mx-auto">
+
+      <!-- Green Gradient Banner -->
+      <div class="relative overflow-hidden rounded-xl text-white flex justify-between items-center px-8 py-7"
+        style="background: linear-gradient(135deg, #064e3b 0%, #065f46 40%, #059669 100%);">
+        <div class="absolute right-52 top-0 w-56 h-56 rounded-full bg-white/5 pointer-events-none"></div>
+        <div class="absolute right-24 -bottom-12 w-40 h-40 rounded-full bg-white/5 pointer-events-none"></div>
+        <div class="absolute right-80 bottom-0 w-24 h-24 rounded-full bg-white/5 pointer-events-none"></div>
+        <div class="relative z-10">
+          <p class="text-sm font-light opacity-75 mb-1">E-Route File Portal</p>
+          <h2 class="text-2xl font-bold uppercase tracking-wide">Notifications</h2>
+          <p class="text-xs opacity-60 mt-1">Stay updated on all file activity</p>
+          <button onclick="markAllRead()"
+            class="mt-4 bg-white text-teal-800 px-5 py-2 rounded-lg font-semibold hover:bg-gray-50 transition text-sm shadow">
+            ✓ Mark All as Read
+          </button>
+        </div>
+        <div class="relative z-10 text-[80px] opacity-20 select-none pr-4">🔔</div>
+      </div>
+
+      <!-- Notifications List -->
+      <section class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold text-gray-800">Recent Activity</h3>
+        </div>
+        <div id="notifications-list" class="space-y-4">
+          <p class="text-gray-400">Loading notifications...</p>
+        </div>
+      </section>
+
+    </div>
+    </main>
+  </div>
+  <script>
+    const token = localStorage.getItem('token');
+    const userId = localStorage.getItem('userId');
+    let notificationIds = [];
+
+    async function loadNotifications() {
+      try {
+        // ✅ Use actual HOD user ID from localStorage
+      const role = localStorage.getItem('userRole');
+
+const res = await fetch(`/api/notifications/by-role?role=${role}&userId=${userId}`, {
+  headers: { 'Authorization': 'Bearer ' + token }
+});
+        const data = await res.json();
+        const list = document.getElementById('notifications-list');
+
+        if (!data.success || data.notifications.length === 0) {
+          list.innerHTML = "<p class='text-gray-400'>No notifications yet.</p>";
+          return;
+        }
+
+        list.innerHTML = '';
+        notificationIds = [];
+
+        data.notifications.forEach(n => {
+          notificationIds.push(n._id);
+
+          // ✅ Color code by type
+          const borderColor =
+            n.type === 'approved' ? 'border-success' :
+            n.type === 'rejected' ? 'border-red-500' :
+            n.type === 'signup'   ? 'border-secondary' :
+            n.type === 'assigned' ? 'border-warning' :
+            'border-gray-300';
+
+          const icon =
+            n.type === 'approved' ? '✅' :
+            n.type === 'rejected' ? '❌' :
+            n.type === 'signup'   ? '👤' :
+            n.type === 'assigned' ? '📂' : '🔔';
+
+          // ✅ Unread notifications have a slightly highlighted background
+          const bgColor = n.read ? 'bg-white' : 'bg-green-50';
+
+          list.innerHTML += `
+            <div class="rounded-lg shadow-sm p-4 ${bgColor} border-l-4 ${borderColor} border border-gray-100">
+              <p class="text-gray-700 font-medium">${icon} ${n.message}</p>
+              <small class="text-gray-400">${new Date(n.createdAt).toLocaleString()}</small>
+              ${!n.read ? '<span class="ml-2 text-xs text-teal-600 font-semibold">● New</span>' : ''}
+            </div>`;
+        });
+      } catch (err) {
+        console.error('Error loading notifications:', err);
+        document.getElementById('notifications-list').innerHTML =
+          "<p class='text-red-500'>Error loading notifications.</p>";
+      }
+    }
+
+    // ✅ Mark all notifications as read
+    async function markAllRead() {
+      try {
+        await Promise.all(
+          notificationIds.map(id =>
+            fetch(`/api/notifications/${id}/read`, {
+              method: 'PUT',
+              headers: { 'Authorization': 'Bearer ' + token }
+            })
+          )
+        );
+        loadNotifications(); // ✅ Refresh to remove "New" badges
+      } catch (err) {
+        console.error('Error marking notifications as read:', err);
+      }
+    }
+
+    loadNotifications();
+
+  </script>
+</body>
+</html>

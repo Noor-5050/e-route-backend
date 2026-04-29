@@ -1,0 +1,91 @@
+/* theme.css */
+
+/* Root variables for consistent theme */
+:root {
+  --color-primary: #065f46;   /* Buttons, headers */
+  --color-secondary: #059669; /* Accents, links, hover */
+  --color-success: #10B981;   /* Approved status */
+  --color-warning: #F59E0B;   /* Pending status */
+  --color-background: #e1e3e4dc;/* Canvas background */
+  /*--color-background: #E6AE0D;/* Canvas background */
+  /*--color-background: #B74852;/* Canvas background */
+  --color-text: #1E293B;      /* Readable text */
+  --color-surface: #FFFFFF;   /* Cards, panels */
+}
+
+/* Global resets */
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background-color: var(--color-background);
+  color: var(--color-text);
+}
+/* Default font for body text */
+body {
+  font-family: 'Montserrat', sans-serif;
+}
+
+/* Headings use Libre Baskerville */
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Libre Baskerville', serif;
+}
+button, input, textarea, nav, .sidebar {
+  font-family: 'Montserrat', sans-serif;
+}
+
+header .logo, .welcome-text h2 {
+  font-family: 'Libre Baskerville', serif;
+}
+/* Headers & navigation */
+header {
+  background-color: var(--color-primary);
+  color: var(--color-surface);
+}
+
+header .logo {
+  color: var(--color-surface);
+}
+
+nav a {
+  color: var(--color-surface);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+nav a:hover {
+  color: var(--color-secondary);
+}
+
+/* Buttons */
+button, .cta-button, .role-button {
+  background-color: #059669;
+  color: var(--color-surface);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 10px 20px;
+}
+
+button:hover, .cta-button:hover, .role-button:hover {
+  background-color: #065f46;
+}
+
+/* Cards & panels */
+.card, .modal-content, .about {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+/* Status colors */
+.status-approved { color: var(--color-success); }
+.status-warning { color: var(--color-warning); }
+
+/* Footer */
+footer {
+  background-color: var(--color-primary);
+  color: var(--color-surface);
+  text-align: center;
+  padding: 20px;
+}

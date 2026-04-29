@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - E-Route</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn { animation: fadeIn 0.7s ease-out; }
+  </style>
+</head>
+
+<body class="min-h-screen bg-cover bg-center bg-fixed flex items-center justify-between px-40"
+      style="background-image: url('images/bg.jpg');">
+
+  <!-- Dark overlay -->
+  <div class="fixed inset-0 bg-black/50 z-0"></div>
+
+  <!-- If already logged in, skip to dashboard -->
+  <script>
+    const token = localStorage.getItem('token');
+    const role  = localStorage.getItem('userRole');
+    if (token && role) {
+      window.location.href = role.toLowerCase() === 'hod' ? 'hod-dashboard.html' : 'teacher-dashboard.html';
+    }
+  </script>
+
+  <!-- LEFT: Logo + Welcome text -->
+  <div class="relative z-10 flex flex-col items-start text-white max-w-sm">
+    <img src="images/logo.png" alt="E-Route Logo"
+         class="w-28 h-28 object-contain mb-5 drop-shadow-lg">
+    <h1 class="text-3xl font-bold leading-snug drop-shadow-lg">
+      Welcome Back To<br>GICW E-Filing System
+    </h1>
+    <p class="text-white/60 text-sm mt-3">Govt. Islamia Graduate College for Women, Faisalabad</p>
+  </div>
+
+  <!-- RIGHT: Floating login card -->
+  <div class="relative z-10 bg-white rounded shadow-2xl w-full max-w-sm p-10 animate-fadeIn">
+
+    <h2 class="text-2xl font-bold text-gray-900 mb-1">Login</h2>
+    <p class="text-gray-400 text-sm mb-6">Enter your credentials to continue</p>
+
+    <!-- Error message box -->
+    <div id="errorMsg"
+      class="hidden mb-4 bg-red-50 border border-red-200 text-red-600 rounded px-4 py-3 text-sm text-center">
+    </div>
+
+    <form id="loginForm" class="space-y-3">
+
+      <!-- Email -->
+      <div class="flex items-center bg-[#eef2f7] border border-[#d8dfe8] rounded px-3 py-2
+                  focus-within:border-green-500 focus-within:ring-1 focus-within:ring-green-400
+                  focus-within:bg-green-50 transition">
+        <span class="material-icons text-gray-400 text-lg mr-2">email</span>
+        <input id="loginEmail" type="email" placeholder="Email"
+               class="flex-1 bg-transparent outline-none text-sm text-gray-800 placeholder-gray-400">
+      </div>
+
+      <!-- Password -->
+      <div class="flex items-center bg-[#eef2f7] border border-[#d8dfe8] rounded px-3 py-2
+                  focus-within:border-green-500 focus-within:ring-1 focus-within:ring-green-400
+                  focus-within:bg-green-50 transition">
+        <span class="material-icons text-gray-400 text-lg mr-2">lock</span>
+        <input id="loginPassword" type="password" placeholder="Password"
+               class="flex-1 bg-transparent outline-none text-sm text-gray-800 placeholder-gray-400">
+      </div>
+
+      <!-- Remember me + Forgot password -->
+      <div class="flex items-center justify-between text-xs pt-1">
+        <label class="flex items-center gap-2 text-gray-500 cursor-pointer">
+          <input type="checkbox" class="accent-green-600">
+          <span>Remember me</span>
+        </label>
+        <a href="forgot-password.html" class="text-green-600 hover:underline font-medium">Forgot Password?</a>
+      </div>
+
+      <!-- Login Button -->
+      <button type="submit" id="loginBtn"
+        class="w-full bg-green-600 hover:bg-green-700 disabled:bg-green-300 text-white font-bold py-3 rounded
+               tracking-widest uppercase text-sm transition mt-2">
+        Login
+      </button>
+
+      <!-- Sign Up link -->
+      <a href="signup.html"
+        class="block text-center text-green-600 hover:underline text-sm mt-2">
+        Don't have an account? Sign Up
+      </a>
+    </form>
+
+  </div>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const loginForm = document.getElementById('loginForm');
+    const loginBtn  = document.getElementById('loginBtn');
+    const errorMsg  = document.getElementById('errorMsg');
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const email    = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      if (!email || !password) {
+        showError('Please fill in all fields.');
+        return;
+      }
+
+      loginBtn.disabled    = true;
+      loginBtn.textContent = 'Logging in...';
+      errorMsg.classList.add('hidden');
+
+      try {
+        const response = await fetch('http://localhost:5000/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          localStorage.setItem('token',          data.token);
+          localStorage.setItem('userId',         data.user.id);
+          localStorage.setItem('userName',       data.user.name);
+          localStorage.setItem('userEmail',      data.user.email);
+          localStorage.setItem('userRole',       data.user.role);
+          localStorage.setItem('userDepartment', data.user.department);
+
+          const role = data.user.role.toLowerCase();
+          if (role === 'hod') {
+            window.location.href = 'hod-dashboard.html';
+          } else if (role === 'teacher') {
+            window.location.href = 'teacher-dashboard.html';
+          } else {
+            window.location.href = 'profile.html';
+          }
+        } else {
+          showError(data.error || data.message || 'Login failed.');
+          loginBtn.disabled    = false;
+          loginBtn.textContent = 'Login';
+        }
+      } catch (error) {
+        console.error(error);
+        showError('Cannot connect to server. Make sure backend is running.');
+        loginBtn.disabled    = false;
+        loginBtn.textContent = 'Login';
+      }
+    });
+
+    function showError(msg) {
+      errorMsg.textContent = '❌ ' + msg;
+      errorMsg.classList.remove('hidden');
+    }
+  });
+  </script>
+</body>
+</html>

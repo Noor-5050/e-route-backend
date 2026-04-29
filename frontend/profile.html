@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profile - E-Route</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="font-sans text-gray-800 bg-gray-100">
+
+  <script>if (!localStorage.getItem('token')) window.location.href = 'login.html';</script>
+
+  <!-- ═══ TOP NAVBAR ═══ -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 h-14 flex items-center px-6 justify-between shadow-sm">
+    <div class="flex items-center gap-3">
+      <img src="images/logo.png" alt="Logo" class="w-8 h-8 rounded">
+      <div>
+        <span class="text-base font-bold text-gray-800 leading-none">E-Route</span>
+        <p class="text-[11px] text-gray-400 leading-none">Inter-Department File System</p>
+      </div>
+    </div>
+
+    <!-- Avatar + Dropdown -->
+    <div class="relative">
+      <button onclick="toggleDropdown()" class="flex items-center gap-2 focus:outline-none">
+        <img id="navAvatar" src="images/profile.jpeg" alt="Avatar"
+          class="w-9 h-9 rounded-full object-cover border-2 border-gray-300 hover:border-teal-400 transition"/>
+      </button>
+
+      <!-- Dropdown -->
+      <div id="avatarDropdown"
+        class="hidden absolute right-0 top-12 w-72 bg-white rounded-xl shadow-2xl border border-gray-100 overflow-hidden z-50">
+        <!-- Green header -->
+        <div class="bg-gradient-to-r from-teal-700 to-teal-500 px-5 py-4 flex items-center gap-3">
+          <img id="dropAvatar" src="images/profile.jpeg" alt="Avatar"
+            class="w-12 h-12 rounded-full object-cover border-2 border-white/50"/>
+          <div>
+            <p class="text-white font-bold text-sm" id="dropName">—</p>
+            <p class="text-teal-100 text-xs" id="dropEmail">—</p>
+          </div>
+        </div>
+        <!-- Links -->
+        <div class="py-2">
+          <a href="profile.html"
+            class="flex items-center gap-3 px-5 py-3 hover:bg-gray-50 transition text-sm text-gray-700">
+            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+            </svg>
+            <div>
+              <p class="font-medium">My Profile</p>
+              <p class="text-xs text-gray-400">Account settings and more</p>
+            </div>
+          </a>
+          <hr class="border-gray-100 mx-4"/>
+          <hr class="border-gray-100 mx-4"/>
+          <button onclick="confirmSignOut()"
+            class="w-full flex items-center gap-3 px-5 py-3 hover:bg-red-50 transition text-sm text-red-500">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+            </svg>
+            <div class="text-left">
+              <p class="font-semibold">Logout</p>
+              <p class="text-xs text-red-400">Logout to Home Page</p>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="flex h-screen pt-14 overflow-hidden">
+
+    <!-- ═══ MAIN CONTENT ═══ -->
+    <main class="flex-1 overflow-y-auto bg-gray-100 p-6">
+      <div class="max-w-5xl mx-auto flex gap-5">
+
+        <!-- LEFT: Info Card (HEC style) -->
+        <div class="w-64 flex-shrink-0">
+          <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+            <!-- Profile pic + name -->
+            <div class="p-6 flex flex-col items-center text-center border-b border-gray-100">
+              <div class="relative mb-3">
+                <img id="profileImg" src="images/profile.jpeg" alt="Profile"
+                  class="w-20 h-20 rounded-full object-cover border-3 border-gray-200 shadow"/>
+                <label for="avatarUpload"
+                  class="absolute -bottom-1 -right-1 bg-teal-600 text-white p-1.5 rounded-full cursor-pointer hover:bg-teal-700 transition text-xs"
+                  title="Change picture">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                  </svg>
+                </label>
+                <input id="avatarUpload" type="file" accept="image/*" class="hidden"/>
+              </div>
+              <p class="font-bold text-gray-800 text-base" id="displayName">—</p>
+              <p class="text-xs text-gray-400 mt-0.5" id="displayEmail">—</p>
+              <span id="displayRole"
+                class="mt-2 inline-block px-3 py-0.5 bg-teal-50 text-teal-700 border border-teal-100 text-xs font-semibold rounded-full">—</span>
+            </div>
+
+            <!-- Info rows -->
+            <div class="px-5 py-4 space-y-3 border-b border-gray-100">
+              <div>
+                <p class="text-[10px] font-bold text-teal-600 uppercase tracking-widest">Department</p>
+                <p class="text-sm text-gray-700 mt-0.5" id="displayDept">—</p>
+              </div>
+              <div>
+                <p class="text-[10px] font-bold text-teal-600 uppercase tracking-widest">Email</p>
+                <p class="text-sm text-gray-700 mt-0.5 break-all" id="displayEmail2">—</p>
+              </div>
+            </div>
+
+            <!-- Left nav links (HEC style) -->
+            <nav class="py-2">
+              <a href="profile.html"
+                class="flex items-center justify-between px-5 py-3 bg-teal-50 border-l-4 border-teal-500 text-sm font-semibold text-teal-700">
+                <div class="flex items-center gap-2">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                  </svg>
+                  Personal Information
+                </div>
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+              </a>
+              <a href="password.html"
+                class="flex items-center justify-between px-5 py-3 hover:bg-gray-50 text-sm text-gray-600 hover:text-teal-600 transition border-l-4 border-transparent hover:border-teal-200">
+                <div class="flex items-center gap-2">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                  </svg>
+                  Change Password
+                </div>
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+              </a>
+              <a href="delete-account.html"
+                class="flex items-center justify-between px-5 py-3 hover:bg-red-50 text-sm text-gray-500 hover:text-red-500 transition border-l-4 border-transparent hover:border-red-300">
+                <div class="flex items-center gap-2">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                  Delete Account
+                </div>
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+              </a>
+            </nav>
+          </div>
+        </div>
+
+        <!-- RIGHT: Form -->
+        <div class="flex-1">
+          <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-8">
+            <h2 class="text-sm font-bold text-gray-700 uppercase tracking-wide mb-6">Personal Information</h2>
+
+            <div id="msgBox" class="hidden p-3 rounded-lg text-sm font-medium text-center mb-4"></div>
+
+            <div class="space-y-5">
+              <div>
+                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Full Name *</label>
+                <input id="inputName" type="text" placeholder="Enter your full name"
+                  class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-teal-400 focus:border-teal-400 bg-gray-50"/>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Email *</label>
+                <input id="inputEmail" type="email" placeholder="Enter your email"
+                  class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-teal-400 focus:border-teal-400 bg-gray-50"/>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Department *</label>
+                <input id="inputDepartment" type="text" placeholder="Enter your department"
+                  class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-teal-400 focus:border-teal-400 bg-gray-50"/>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Role</label>
+                <input id="inputRole" type="text" disabled
+                  class="w-full border border-gray-100 rounded-lg px-4 py-2.5 text-sm bg-gray-100 text-gray-400 cursor-not-allowed"/>
+                <p class="text-xs text-gray-400 mt-1">Role cannot be changed here.</p>
+              </div>
+            </div>
+
+            <div class="flex gap-3 mt-8 pt-6 border-t border-gray-100">
+              <button onclick="discardChanges()"
+                class="border border-gray-200 text-gray-600 px-6 py-2 rounded-lg text-sm font-semibold hover:bg-gray-50 transition">
+                Discard
+              </button>
+              <button id="saveBtn" onclick="saveProfile()"
+                class="bg-teal-600 text-white px-6 py-2 rounded-lg text-sm font-semibold hover:bg-teal-700 transition">
+                Save & Close
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('token');
+    let originalData = {};
+
+    // Load avatar
+    const savedPic = localStorage.getItem('profilePic');
+    const avatarSrc = savedPic || 'images/profile.jpeg';
+    document.getElementById('profileImg').src  = avatarSrc;
+    document.getElementById('navAvatar').src   = avatarSrc;
+    document.getElementById('dropAvatar').src  = avatarSrc;
+
+    // Populate dropdown name/email from localStorage immediately
+    document.getElementById('dropName').textContent  = localStorage.getItem('userName')  || '—';
+    document.getElementById('dropEmail').textContent = localStorage.getItem('userEmail') || '—';
+
+    // Avatar dropdown toggle
+    function toggleDropdown() {
+      document.getElementById('avatarDropdown').classList.toggle('hidden');
+    }
+    document.addEventListener('click', e => {
+      const btn = document.querySelector('[onclick="toggleDropdown()"]');
+      const dd  = document.getElementById('avatarDropdown');
+      if (!btn.contains(e.target) && !dd.contains(e.target)) dd.classList.add('hidden');
+    });
+
+    function confirmSignOut() { localStorage.clear(); window.location.href = 'login.html'; }
+
+    // Avatar upload
+    document.getElementById('avatarUpload').addEventListener('change', function () {
+      const file = this.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const url = e.target.result;
+        document.getElementById('profileImg').src = url;
+        document.getElementById('navAvatar').src  = url;
+        document.getElementById('dropAvatar').src = url;
+        localStorage.setItem('profilePic', url);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    async function loadProfile() {
+      try {
+        const res  = await fetch('http://localhost:5000/api/auth/profile', { headers: { 'Authorization': 'Bearer ' + token } });
+        const data = await res.json();
+        if (data.success) {
+          const u = data.user;
+          originalData = { name: u.name, email: u.email, department: u.department };
+          document.getElementById('displayName').textContent  = u.name;
+          document.getElementById('displayEmail').textContent = u.email;
+          document.getElementById('displayEmail2').textContent = u.email;
+          document.getElementById('displayDept').textContent  = u.department || '—';
+          document.getElementById('displayRole').textContent  = u.role;
+          document.getElementById('dropName').textContent     = u.name;
+          document.getElementById('dropEmail').textContent    = u.email;
+          document.getElementById('inputName').value          = u.name;
+          document.getElementById('inputEmail').value         = u.email;
+          document.getElementById('inputDepartment').value    = u.department || '';
+          document.getElementById('inputRole').value          = u.role;
+          localStorage.setItem('userName',  u.name);
+          localStorage.setItem('userEmail', u.email);
+        }
+      } catch (err) { showMsg('Error connecting to server.', false); }
+    }
+
+    async function saveProfile() {
+      const name       = document.getElementById('inputName').value.trim();
+      const email      = document.getElementById('inputEmail').value.trim();
+      const department = document.getElementById('inputDepartment').value.trim();
+      if (!name || !email || !department) { showMsg('Please fill in all fields.', false); return; }
+
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true; btn.textContent = 'Saving...';
+      try {
+        const res  = await fetch('http://localhost:5000/api/auth/profile', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ name, email, department })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showMsg('Profile updated successfully!', true);
+          localStorage.setItem('userName', name);
+          localStorage.setItem('userEmail', email);
+          localStorage.setItem('userDepartment', department);
+          loadProfile();
+        } else { showMsg(data.message || 'Update failed.', false); }
+      } catch (err) { showMsg('Error connecting to server.', false); }
+      finally { btn.disabled = false; btn.textContent = 'Save & Close'; }
+    }
+
+    function discardChanges() {
+      document.getElementById('inputName').value       = originalData.name       || '';
+      document.getElementById('inputEmail').value      = originalData.email      || '';
+      document.getElementById('inputDepartment').value = originalData.department || '';
+      document.getElementById('msgBox').classList.add('hidden');
+    }
+
+    function showMsg(msg, success) {
+      const box = document.getElementById('msgBox');
+      box.textContent = msg;
+      box.className = `p-3 rounded-lg text-sm font-medium text-center ${success ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`;
+      box.classList.remove('hidden');
+      setTimeout(() => box.classList.add('hidden'), 4000);
+    }
+
+    loadProfile();
+  </script>
+</body>
+</html>

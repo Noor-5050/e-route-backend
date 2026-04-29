@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>E-Route</title>
+  <script>
+    // If already logged in, go to dashboard; otherwise go to login
+    const token = localStorage.getItem('token');
+    const role  = localStorage.getItem('userRole');
+    if (token && role) {
+      window.location.replace(role.toLowerCase() === 'hod' ? 'hod-dashboard.html' : 'teacher-dashboard.html');
+    } else {
+      window.location.replace('login.html');
+    }
+  </script>
+</head>
+<body></body>
+</html>
