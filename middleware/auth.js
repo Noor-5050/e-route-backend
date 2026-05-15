@@ -9,7 +9,7 @@ const protect = (req, res, next) => {
     }
     const decoded = jwt.verify(
       token,
-      process.env.JWT_SECRET || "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"
+      process.env.JWT_SECRET || "secret key idhar aaye gi..."
     );
     req.user = decoded;
     next();
