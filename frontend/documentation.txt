@@ -30,3 +30,5 @@ hod@eroute.com
 Hod@1234
 
 localStorage.clear()
+JWT Secret key also
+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

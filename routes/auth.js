@@ -5,6 +5,7 @@ import bcrypt from "bcrypt";
 import User from "../models/user.js";
 import Notification from "../models/Notification.js";
 import File from "../models/File.js";
+import { getNextId } from "../utils/getNextId.js"; // ✅ NEW
 
 const router = express.Router();
 
@@ -24,7 +25,11 @@ router.post("/register", async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    // ✅ Get next sequential user ID
+    const userId = await getNextId("user");
+
     const user = new User({
+      userId,        // ✅ 1, 2, 3...
       name,
       email,
       password: hashedPassword,
@@ -34,7 +39,6 @@ router.post("/register", async (req, res) => {
 
     await user.save();
 
-    // ✅ Notify HOD of new signup
     await Notification.create({
       message: `New teacher signed up: ${name} (${department})`,
       type: "signup",
@@ -44,7 +48,8 @@ router.post("/register", async (req, res) => {
 
     res.json({
       success: true,
-      message: "Registration successful! Please login."
+      message: "Registration successful! Please login.",
+      userId  // ✅ Return it so you can see it
     });
   } catch (err) {
     console.error("Register error:", err);
@@ -89,10 +94,11 @@ router.post("/login", async (req, res) => {
       success: true,
       token,
       user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
+        id:       user._id,
+        userId:   user.userId,   // ✅ Include sequential ID in login response
+        name:     user.name,
+        email:    user.email,
+        role:     user.role,
         department: user.department
       }
     });
@@ -110,10 +116,7 @@ router.post("/forgot-password", async (req, res) => {
     if (!user) {
       return res.status(404).json({ success: false, message: "No account found with this email" });
     }
-    res.json({
-      success: true,
-      message: "Password reset link sent to your email (mock)"
-    });
+    res.json({ success: true, message: "Password reset link sent to your email (mock)" });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -159,7 +162,6 @@ router.put("/profile", async (req, res) => {
 
     const { name, email, department, password, currentPassword } = req.body;
 
-    // ✅ Role is NEVER updated — prevents privilege escalation
     if (name)       user.name       = name;
     if (department) user.department = department;
 
@@ -173,17 +175,11 @@ router.put("/profile", async (req, res) => {
 
     if (password) {
       if (!currentPassword) {
-        return res.status(400).json({
-          success: false,
-          message: "Current password is required to set a new password."
-        });
+        return res.status(400).json({ success: false, message: "Current password is required to set a new password." });
       }
       const isMatch = await bcrypt.compare(currentPassword, user.password);
       if (!isMatch) {
-        return res.status(401).json({
-          success: false,
-          message: "Current password is incorrect."
-        });
+        return res.status(401).json({ success: false, message: "Current password is incorrect." });
       }
       user.password = await bcrypt.hash(password, 10);
     }
@@ -194,10 +190,11 @@ router.put("/profile", async (req, res) => {
       success: true,
       message: password ? "Password changed successfully." : "Profile updated successfully.",
       user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
+        id:         user._id,
+        userId:     user.userId,  // ✅ Always return sequential ID
+        name:       user.name,
+        email:      user.email,
+        role:       user.role,
         department: user.department
       }
     });
@@ -228,27 +225,19 @@ router.delete("/delete-account", async (req, res) => {
     if (!user)
       return res.status(404).json({ success: false, message: "User not found" });
 
-    // ✅ Verify password before deleting anything
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res.status(401).json({ success: false, message: "Incorrect password." });
     }
 
     const userId = decoded.userId;
-
-    // ✅ Delete user's assigned files from MongoDB
     await File.deleteMany({ teacher: userId });
-
-    // ✅ Delete user's notifications from MongoDB
     await Notification.deleteMany({ recipientId: userId.toString() });
-
-    // ✅ Delete the user account itself
     await User.findByIdAndDelete(userId);
 
-    res.json({
-      success: true,
-      message: "Account and all associated data deleted successfully."
-    });
+    // ✅ NOTE: Counter is NOT decremented — userId is retired forever, never reused
+
+    res.json({ success: true, message: "Account and all associated data deleted successfully." });
   } catch (err) {
     console.error("Delete account error:", err);
     res.status(500).json({ success: false, message: err.message });

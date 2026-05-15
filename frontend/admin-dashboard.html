@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard - E-Route</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="font-sans text-gray-800 bg-gray-100">
+
+  <script>
+    const token = localStorage.getItem('token');
+    const role  = localStorage.getItem('userRole');
+    if (!token) window.location.href = 'login.html';
+    if (role && role.toLowerCase() !== 'hod') window.location.href = 'teacher-dashboard.html';
+  </script>
+
+  <!-- TOP NAVBAR -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 h-14 flex items-center px-6 justify-between shadow-sm">
+    <div class="flex items-center gap-3">
+      <img src="images/logo.png" alt="E-Route Logo" class="w-8 h-8 rounded">
+      <div>
+        <span class="text-base font-bold text-gray-800 leading-none">E-Route</span>
+        <p class="text-[11px] text-gray-400 leading-none">Inter-Department File System</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-5">
+      <span class="text-xs font-bold text-teal-700 bg-teal-50 border border-teal-200 px-3 py-1 rounded-full">⚙️ Admin Panel</span>
+      <a href="profile.html">
+        <img id="topbarPic" src="images/profile.jpeg" alt="Profile"
+          class="w-9 h-9 rounded-full cursor-pointer object-cover border-2 border-gray-300 hover:border-teal-400 transition"/>
+      </a>
+    </div>
+  </header>
+
+  <div class="flex h-screen pt-14 overflow-hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="group w-14 hover:w-56 bg-white border-r border-gray-200 flex flex-col py-4 flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out">
+      <nav class="space-y-0.5 px-2">
+        <a href="admin-dashboard.html"
+          class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-teal-600 bg-teal-50 font-semibold text-sm whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">🏠</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Dashboard</span>
+        </a>
+        <a href="#hod-section" onclick="showSection('hod-section')"
+          class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">👤</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">HOD Management</span>
+        </a>
+        <a href="#teacher-section" onclick="showSection('teacher-section')"
+          class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">👩‍🏫</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Teachers</span>
+        </a>
+        <a href="#dept-section" onclick="showSection('dept-section')"
+          class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">🏢</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Departments</span>
+        </a>
+        <a href="#files-section" onclick="showSection('files-section')"
+          class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">📁</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">All Files</span>
+        </a>
+        <div class="border-t border-gray-100 my-3"></div>
+        <a href="hod-dashboard.html"
+          class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">📊</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">HOD Dashboard</span>
+        </a>
+        <a href="#" onclick="signOut()"
+          class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-500 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">🚪</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Sign Out</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 overflow-y-auto bg-gray-100">
+
+      <!-- Announcements bar -->
+      <div class="bg-teal-600 text-white px-6 py-2.5 flex items-center gap-4 text-sm">
+        <span class="bg-white text-teal-700 font-bold px-3 py-1 rounded text-xs shrink-0">📢 Admin</span>
+        <span class="truncate opacity-90 text-xs">Admin Panel — Manage HODs, Teachers, Departments and Files across all departments.</span>
+      </div>
+
+      <div class="p-6 space-y-6">
+
+        <!-- Welcome Banner -->
+        <div class="relative overflow-hidden rounded-xl text-white flex justify-between items-center px-8 py-7"
+          style="background: linear-gradient(135deg, #064e3b 0%, #065f46 40%, #059669 100%);">
+          <div class="absolute right-52 top-0 w-56 h-56 rounded-full bg-white/5 pointer-events-none"></div>
+          <div class="absolute right-24 -bottom-12 w-40 h-40 rounded-full bg-white/5 pointer-events-none"></div>
+          <div class="absolute right-80 bottom-0 w-24 h-24 rounded-full bg-white/5 pointer-events-none"></div>
+          <div class="relative z-10">
+            <p class="text-sm font-light opacity-75 mb-1">Welcome back!</p>
+            <h2 class="text-2xl font-bold uppercase tracking-wide" id="adminNameBanner">Admin</h2>
+            <p class="text-xs opacity-60 mt-1">System Administrator — E-Route File Portal</p>
+          </div>
+          <div class="relative z-10 text-[80px] opacity-20 select-none pr-4">⚙️</div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+          <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex flex-col items-center">
+            <p id="stat-users" class="text-3xl font-bold text-teal-600">0</p>
+            <p class="text-xs text-gray-400 mt-1 uppercase tracking-wide font-medium">Total Users</p>
+          </div>
+          <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex flex-col items-center">
+            <p id="stat-hods" class="text-3xl font-bold text-indigo-500">0</p>
+            <p class="text-xs text-gray-400 mt-1 uppercase tracking-wide font-medium">HODs</p>
+          </div>
+          <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex flex-col items-center">
+            <p id="stat-teachers" class="text-3xl font-bold text-amber-500">0</p>
+            <p class="text-xs text-gray-400 mt-1 uppercase tracking-wide font-medium">Teachers</p>
+          </div>
+          <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex flex-col items-center">
+            <p id="stat-depts" class="text-3xl font-bold text-green-600">0</p>
+            <p class="text-xs text-gray-400 mt-1 uppercase tracking-wide font-medium">Departments</p>
+          </div>
+          <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex flex-col items-center">
+            <p id="stat-files" class="text-3xl font-bold text-red-500">0</p>
+            <p class="text-xs text-gray-400 mt-1 uppercase tracking-wide font-medium">Total Files</p>
+          </div>
+        </div>
+
+        <!-- ═══ HOD MANAGEMENT ═══ -->
+        <section id="hod-section" class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+          <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+            <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wide">👤 HOD Management</h3>
+            <button onclick="toggleForm('hod-form')"
+              class="bg-teal-600 text-white text-xs font-semibold px-4 py-2 rounded-lg hover:bg-teal-700 transition">
+              + Create HOD Account
+            </button>
+          </div>
+
+          <!-- Create HOD Form (hidden by default) -->
+          <div id="hod-form" class="hidden px-6 py-5 bg-teal-50 border-b border-teal-100">
+            <p class="text-xs font-bold text-teal-700 uppercase tracking-wide mb-4">New HOD Account</p>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-gray-500 mb-1">Full Name *</label>
+                <input type="text" id="hod-name" placeholder="Dr. Sara Ahmed"
+                  class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-teal-400 bg-white"/>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-500 mb-1">Email *</label>
+                <input type="email" id="hod-email" placeholder="hod@college.edu.pk"
+                  class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-teal-400 bg-white"/>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-500 mb-1">Password *</label>
+                <input type="password" id="hod-password" placeholder="Min 8 characters"
+                  class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-teal-400 bg-white"/>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-500 mb-1">Department *</label>
+                <input type="text" id="hod-dept" placeholder="e.g. Computer Science"
+                  class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-teal-400 bg-white"/>
+              </div>
+            </div>
+            <div id="hod-form-msg" class="hidden mt-3 p-3 rounded-lg text-sm font-medium text-center"></div>
+            <div class="flex gap-3 mt-4">
+              <button onclick="toggleForm('hod-form')"
+                class="px-4 py-2 border border-gray-200 text-gray-600 rounded-lg text-sm font-semibold hover:bg-gray-50 transition">
+                Cancel
+              </button>
+              <button onclick="createHOD()"
+                class="px-6 py-2 bg-teal-600 text-white rounded-lg text-sm font-semibold hover:bg-teal-700 transition">
+                Create HOD Account
+              </button>
+            </div>
+          </div>
+
+          <!-- HOD List -->
+          <div class="p-6">
+            <div id="hod-list" class="space-y-3">
+              <p class="text-gray-400 text-sm text-center py-4">Loading HODs...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══ TEACHER MANAGEMENT ═══ -->
+        <section id="teacher-section" class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+          <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+            <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wide">👩‍🏫 Teacher Management</h3>
+            <div class="flex items-center gap-2">
+              <input type="text" id="teacher-search" placeholder="Search by name or department..."
+                oninput="filterTeachers()"
+                class="border border-gray-200 rounded-lg px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-teal-400 w-52"/>
+            </div>
+          </div>
+          <div class="p-6">
+            <div id="teacher-list" class="space-y-3">
+              <p class="text-gray-400 text-sm text-center py-4">Loading teachers...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══ DEPARTMENT MANAGEMENT ═══ -->
+        <section id="dept-section" class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+          <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+            <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wide">🏢 Department Management</h3>
+            <button onclick="toggleForm('dept-form')"
+              class="bg-teal-600 text-white text-xs font-semibold px-4 py-2 rounded-lg hover:bg-teal-700 transition">
+              + Add Department
+            </button>
+          </div>
+
+          <!-- Add Department Form -->
+          <div id="dept-form" class="hidden px-6 py-4 bg-teal-50 border-b border-teal-100">
+            <div class="flex gap-3 items-end">
+              <div class="flex-1">
+                <label class="block text-xs font-semibold text-gray-500 mb-1">Department Name *</label>
+                <input type="text" id="dept-name" placeholder="e.g. Physics"
+                  class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-teal-400 bg-white"/>
+              </div>
+              <button onclick="addDepartment()"
+                class="px-5 py-2 bg-teal-600 text-white rounded-lg text-sm font-semibold hover:bg-teal-700 transition">
+                Add
+              </button>
+              <button onclick="toggleForm('dept-form')"
+                class="px-4 py-2 border border-gray-200 text-gray-600 rounded-lg text-sm hover:bg-gray-50 transition">
+                Cancel
+              </button>
+            </div>
+            <div id="dept-form-msg" class="hidden mt-3 p-3 rounded-lg text-sm font-medium"></div>
+          </div>
+
+          <div class="p-6">
+            <div id="dept-list" class="grid grid-cols-2 md:grid-cols-3 gap-3">
+              <p class="text-gray-400 text-sm text-center py-4 col-span-3">Loading departments...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══ ALL FILES ═══ -->
+        <section id="files-section" class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+          <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+            <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wide">📁 All Files</h3>
+            <select id="files-filter" onchange="filterFiles()"
+              class="border border-gray-200 rounded-lg px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-teal-400">
+              <option value="all">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+              <option value="revised">Revised</option>
+            </select>
+          </div>
+          <div class="p-6 overflow-x-auto">
+            <!-- Table header -->
+            <div class="grid grid-cols-6 text-xs font-semibold text-gray-400 uppercase tracking-wide pb-2 border-b border-gray-100 min-w-[700px]">
+              <span>#</span>
+              <span class="col-span-2">File Name</span>
+              <span>Teacher</span>
+              <span>Department</span>
+              <span>Status</span>
+            </div>
+            <div id="files-list" class="min-w-[700px]">
+              <p class="text-gray-400 text-sm text-center py-6">Loading files...</p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ═══ CREATE HOD CONFIRM MODAL ═══ -->
+  <div id="confirmModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center">
+      <div class="text-4xl mb-3" id="confirmIcon">⚠️</div>
+      <h3 class="text-lg font-bold text-gray-800 mb-2" id="confirmTitle">Confirm Action</h3>
+      <p class="text-sm text-gray-500 mb-6" id="confirmMsg">Are you sure?</p>
+      <div class="flex gap-3">
+        <button onclick="closeConfirm()"
+          class="flex-1 border border-gray-200 text-gray-600 py-2.5 rounded-lg text-sm font-semibold hover:bg-gray-50 transition">
+          Cancel
+        </button>
+        <button id="confirmBtn"
+          class="flex-1 bg-red-500 text-white py-2.5 rounded-lg text-sm font-semibold hover:bg-red-600 transition">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const userId = localStorage.getItem('userId');
+
+    // Load profile pic
+    const savedPic = localStorage.getItem('profilePic');
+    if (savedPic) document.getElementById('topbarPic').src = savedPic;
+
+    // Set admin name
+    const name = localStorage.getItem('userName');
+    if (name) document.getElementById('adminNameBanner').textContent = name;
+
+    function signOut() { localStorage.clear(); window.location.href = 'login.html'; }
+
+    // ── Toggle show/hide form ──
+    function toggleForm(id) {
+      document.getElementById(id).classList.toggle('hidden');
+    }
+
+    // ── Scroll to section ──
+    function showSection(id) {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ── Confirm modal ──
+    let confirmCallback = null;
+    function showConfirm(icon, title, msg, btnColor, cb) {
+      document.getElementById('confirmIcon').textContent  = icon;
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMsg').textContent   = msg;
+      document.getElementById('confirmBtn').className     = `flex-1 ${btnColor} text-white py-2.5 rounded-lg text-sm font-semibold transition`;
+      confirmCallback = cb;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+    function closeConfirm() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      confirmCallback = null;
+    }
+    document.getElementById('confirmBtn').addEventListener('click', () => {
+      if (confirmCallback) confirmCallback();
+      closeConfirm();
+    });
+
+    // ─────────────────────────────────────────────
+    // LOAD ALL DATA
+    // ─────────────────────────────────────────────
+    let allTeachers = [];
+    let allFiles    = [];
+
+    async function loadAll() {
+      await Promise.all([loadUsers(), loadFiles()]);
+    }
+
+    async function loadUsers() {
+      try {
+        const res  = await fetch('http://localhost:5000/api/admin/all-users', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const data = await res.json();
+        if (!data.success) return;
+
+        const users    = data.users;
+        const hods     = users.filter(u => u.role?.toLowerCase() === 'hod');
+        const teachers = users.filter(u => u.role?.toLowerCase() === 'teacher');
+
+        // Get unique departments from teachers
+        const depts = [...new Set(teachers.map(u => u.department).filter(Boolean))];
+
+        // Update stats
+        document.getElementById('stat-users').textContent    = users.length;
+        document.getElementById('stat-hods').textContent     = hods.length;
+        document.getElementById('stat-teachers').textContent = teachers.length;
+        document.getElementById('stat-depts').textContent    = depts.length;
+
+        allTeachers = teachers;
+        renderHODs(hods);
+        renderTeachers(teachers);
+        renderDepartments(depts);
+      } catch (err) {
+        console.error('Error loading users:', err);
+      }
+    }
+
+    async function loadFiles() {
+      try {
+        const res  = await fetch('http://localhost:5000/api/files', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const data = await res.json();
+        if (!data.success && !Array.isArray(data.files)) return;
+
+        allFiles = data.files || data || [];
+        document.getElementById('stat-files').textContent = allFiles.length;
+        renderFiles(allFiles);
+      } catch (err) {
+        console.error('Error loading files:', err);
+      }
+    }
+
+    // ─────────────────────────────────────────────
+    // RENDER HODs
+    // ─────────────────────────────────────────────
+    function renderHODs(hods) {
+      const list = document.getElementById('hod-list');
+      if (hods.length === 0) {
+        list.innerHTML = '<p class="text-gray-400 text-sm text-center py-4">No HOD accounts found.</p>';
+        return;
+      }
+      list.innerHTML = hods.map(u => `
+        <div class="flex items-center justify-between p-4 rounded-xl border border-gray-100 hover:bg-gray-50 transition">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-sm flex-shrink-0">
+              ${u.name?.charAt(0).toUpperCase()}
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-gray-800">${u.name}</p>
+              <p class="text-xs text-gray-400">${u.email} • ${u.department}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${u.isActive ? 'bg-green-50 text-green-700 border border-green-100' : 'bg-red-50 text-red-600 border border-red-100'}">
+              ${u.isActive ? 'Active' : 'Inactive'}
+            </span>
+            <button onclick="toggleUserStatus('${u._id}', ${u.isActive})"
+              class="text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100 transition font-semibold">
+              ${u.isActive ? 'Deactivate' : 'Activate'}
+            </button>
+            <button onclick="deleteUser('${u._id}', '${u.name}')"
+              class="text-xs px-3 py-1.5 rounded-lg bg-red-50 text-red-500 hover:bg-red-100 transition font-semibold border border-red-100">
+              Delete
+            </button>
+          </div>
+        </div>`).join('');
+    }
+
+    // ─────────────────────────────────────────────
+    // RENDER TEACHERS
+    // ─────────────────────────────────────────────
+    function renderTeachers(teachers) {
+      const list = document.getElementById('teacher-list');
+      if (teachers.length === 0) {
+        list.innerHTML = '<p class="text-gray-400 text-sm text-center py-4">No teachers found.</p>';
+        return;
+      }
+      list.innerHTML = teachers.map(u => `
+        <div class="flex items-center justify-between p-4 rounded-xl border border-gray-100 hover:bg-gray-50 transition">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 font-bold text-sm flex-shrink-0">
+              ${u.name?.charAt(0).toUpperCase()}
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-gray-800">${u.name}</p>
+              <p class="text-xs text-gray-400">${u.email} • ${u.department}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${u.isActive ? 'bg-green-50 text-green-700 border border-green-100' : 'bg-red-50 text-red-600 border border-red-100'}">
+              ${u.isActive ? 'Active' : 'Inactive'}
+            </span>
+            <button onclick="toggleUserStatus('${u._id}', ${u.isActive})"
+              class="text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100 transition font-semibold">
+              ${u.isActive ? 'Deactivate' : 'Activate'}
+            </button>
+            <button onclick="deleteUser('${u._id}', '${u.name}')"
+              class="text-xs px-3 py-1.5 rounded-lg bg-red-50 text-red-500 hover:bg-red-100 transition font-semibold border border-red-100">
+              Delete
+            </button>
+          </div>
+        </div>`).join('');
+    }
+
+    function filterTeachers() {
+      const q = document.getElementById('teacher-search').value.toLowerCase();
+      if (!q) { renderTeachers(allTeachers); return; }
+      renderTeachers(allTeachers.filter(t =>
+        t.name?.toLowerCase().includes(q) || t.department?.toLowerCase().includes(q)
+      ));
+    }
+
+    // ─────────────────────────────────────────────
+    // RENDER DEPARTMENTS
+    // ─────────────────────────────────────────────
+    function renderDepartments(depts) {
+      const list = document.getElementById('dept-list');
+      if (depts.length === 0) {
+        list.innerHTML = '<p class="text-gray-400 text-sm text-center py-4 col-span-3">No departments found.</p>';
+        return;
+      }
+      list.innerHTML = depts.map(d => `
+        <div class="flex items-center justify-between p-4 rounded-xl border border-gray-100 bg-gray-50 hover:bg-teal-50 transition group">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">🏢</span>
+            <p class="text-sm font-semibold text-gray-700 group-hover:text-teal-700">${d}</p>
+          </div>
+          <button onclick="deleteDepartment('${d}')"
+            class="text-xs text-red-400 hover:text-red-600 font-semibold transition opacity-0 group-hover:opacity-100">
+            Remove
+          </button>
+        </div>`).join('');
+    }
+
+    // ─────────────────────────────────────────────
+    // RENDER FILES
+    // ─────────────────────────────────────────────
+    function renderFiles(files) {
+      const list = document.getElementById('files-list');
+      if (files.length === 0) {
+        list.innerHTML = '<p class="text-gray-400 text-sm text-center py-6">No files found.</p>';
+        return;
+      }
+
+      const statusStyle = {
+        pending:  'bg-amber-50 text-amber-700 border-amber-100',
+        approved: 'bg-green-50 text-green-700 border-green-100',
+        rejected: 'bg-red-50 text-red-600 border-red-100',
+        revised:  'bg-teal-50 text-teal-700 border-teal-100'
+      };
+
+      list.innerHTML = files.map((f, i) => `
+        <div class="grid grid-cols-6 gap-2 items-center py-3 border-b border-gray-50 hover:bg-gray-50 transition text-sm">
+          <span class="text-xs text-gray-400 font-mono">${f.fileSeqId || i + 1}</span>
+          <span class="col-span-2 font-medium text-gray-700 truncate" title="${f.fileName}">📄 ${f.fileName}</span>
+          <span class="text-gray-500 text-xs">${f.teacher?.name || 'N/A'}</span>
+          <span class="text-gray-400 text-xs">${f.department || '—'}</span>
+          <span class="text-xs font-semibold px-2 py-0.5 rounded-full border w-fit ${statusStyle[f.status] || 'bg-gray-50 text-gray-500 border-gray-100'}">
+            ${f.status || '—'}
+          </span>
+        </div>`).join('');
+    }
+
+    function filterFiles() {
+      const val = document.getElementById('files-filter').value;
+      renderFiles(val === 'all' ? allFiles : allFiles.filter(f => f.status === val));
+    }
+
+    // ─────────────────────────────────────────────
+    // CREATE HOD
+    // ─────────────────────────────────────────────
+    async function createHOD() {
+      const name     = document.getElementById('hod-name').value.trim();
+      const email    = document.getElementById('hod-email').value.trim();
+      const password = document.getElementById('hod-password').value;
+      const dept     = document.getElementById('hod-dept').value.trim();
+
+      if (!name || !email || !password || !dept) {
+        showFormMsg('hod-form-msg', 'All fields are required.', false); return;
+      }
+      if (password.length < 8) {
+        showFormMsg('hod-form-msg', 'Password must be at least 8 characters.', false); return;
+      }
+
+      try {
+        const res  = await fetch('http://localhost:5000/api/admin/create-hod', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ name, email, password, department: dept, role: 'HOD' })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showFormMsg('hod-form-msg', '✅ HOD account created successfully!', true);
+          document.getElementById('hod-name').value     = '';
+          document.getElementById('hod-email').value    = '';
+          document.getElementById('hod-password').value = '';
+          document.getElementById('hod-dept').value     = '';
+          setTimeout(() => { toggleForm('hod-form'); loadUsers(); }, 1500);
+        } else {
+          showFormMsg('hod-form-msg', data.error || data.message || 'Failed to create HOD.', false);
+        }
+      } catch (err) {
+        showFormMsg('hod-form-msg', 'Server error. Make sure backend is running.', false);
+      }
+    }
+
+    // ─────────────────────────────────────────────
+    // ADD DEPARTMENT
+    // ─────────────────────────────────────────────
+    async function addDepartment() {
+      const name = document.getElementById('dept-name').value.trim();
+      if (!name) { showFormMsg('dept-form-msg', 'Department name is required.', false); return; }
+
+      try {
+        const res  = await fetch('http://localhost:5000/api/admin/create-department', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ name })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showFormMsg('dept-form-msg', '✅ Department added!', true);
+          document.getElementById('dept-name').value = '';
+          setTimeout(() => { toggleForm('dept-form'); loadUsers(); }, 1200);
+        } else {
+          showFormMsg('dept-form-msg', data.message || 'Failed.', false);
+        }
+      } catch (err) {
+        showFormMsg('dept-form-msg', 'Server error.', false);
+      }
+    }
+
+    // ─────────────────────────────────────────────
+    // DELETE DEPARTMENT
+    // ─────────────────────────────────────────────
+    function deleteDepartment(name) {
+      showConfirm('🗑️', 'Remove Department', `Remove "${name}" department? This won't delete its users.`,
+        'bg-red-500 hover:bg-red-600', async () => {
+          try {
+            const res  = await fetch('http://localhost:5000/api/admin/delete-department', {
+              method: 'DELETE',
+              headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+              body: JSON.stringify({ name })
+            });
+            const data = await res.json();
+            if (data.success) loadUsers();
+          } catch (err) { console.error(err); }
+        }
+      );
+    }
+
+    // ─────────────────────────────────────────────
+    // TOGGLE USER ACTIVE STATUS
+    // ─────────────────────────────────────────────
+    async function toggleUserStatus(userId, isActive) {
+      const action = isActive ? 'Deactivate' : 'Activate';
+      showConfirm(
+        isActive ? '🔒' : '✅',
+        `${action} User`,
+        `Are you sure you want to ${action.toLowerCase()} this account?`,
+        isActive ? 'bg-amber-500 hover:bg-amber-600' : 'bg-green-600 hover:bg-green-700',
+        async () => {
+          try {
+            const res  = await fetch(`http://localhost:5000/api/admin/toggle-user/${userId}`, {
+              method: 'PUT',
+              headers: { 'Authorization': 'Bearer ' + token }
+            });
+            const data = await res.json();
+            if (data.success) loadUsers();
+          } catch (err) { console.error(err); }
+        }
+      );
+    }
+
+    // ─────────────────────────────────────────────
+    // DELETE USER
+    // ─────────────────────────────────────────────
+    function deleteUser(userId, name) {
+      showConfirm('🗑️', 'Delete Account', `Permanently delete "${name}"? This cannot be undone.`,
+        'bg-red-500 hover:bg-red-600', async () => {
+          try {
+            const res  = await fetch(`http://localhost:5000/api/admin/delete-user/${userId}`, {
+              method: 'DELETE',
+              headers: { 'Authorization': 'Bearer ' + token }
+            });
+            const data = await res.json();
+            if (data.success) loadUsers();
+          } catch (err) { console.error(err); }
+        }
+      );
+    }
+
+    // ─────────────────────────────────────────────
+    // HELPERS
+    // ─────────────────────────────────────────────
+    function showFormMsg(id, msg, success) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className   = `mt-3 p-3 rounded-lg text-sm font-medium text-center ${
+        success ? 'bg-green-50 text-green-700 border border-green-100'
+                : 'bg-red-50 text-red-600 border border-red-100'}`;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 4000);
+    }
+
+    // ── Initial load ──
+    loadAll();
+  </script>
+</body>
+</html>

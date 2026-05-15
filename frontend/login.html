@@ -26,7 +26,7 @@
     const token = localStorage.getItem('token');
     const role  = localStorage.getItem('userRole');
     if (token && role) {
-      window.location.href = role.toLowerCase() === 'hod' ? 'hod-dashboard.html' : 'teacher-dashboard.html';
+window.location.href = role.toLowerCase() === 'hod' ? 'hod-dashboard.html' : 'teacher-dashboard.html';
     }
   </script>
 
