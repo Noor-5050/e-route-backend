@@ -21,7 +21,8 @@ router.get("/", async (req, res) => {
     // ✅ Case-insensitive search for department
     const teachers = await User.find({
       department: { $regex: new RegExp("^" + department + "$", "i") },
-      role: { $in: ["Teacher", "teacher"] }
+      role: { $in: ["Teacher", "teacher"] },
+      isActive: true
     }).select("_id name email department");
 
     console.log('Found teachers:', teachers.length);
@@ -33,4 +34,5 @@ router.get("/", async (req, res) => {
     res.status(500).json({ success: false, error: "Failed to load teachers" });
   }
 });
+
 export default router;

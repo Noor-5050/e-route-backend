@@ -5,143 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>E-Route Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-  /* ── E-ROUTE FOREST GREEN THEME ── */
-  :root {
-    --gn-darkest:#0a1f10;--gn-dark:#0f2d1a;--gn-mid:#1a3a24;--gn-card:#1e4028;
-    --gn-hover:#254d30;--gn-border:#2a5535;--gold:#c9a84c;--gold-lt:#e2c97a;
-    --gold-dim:#9e7d35;--cream:#f5f0e8;--cream-dk:#ede6d6;--cream-dkr:#ddd4be;
-    --txt-w:#f0ece2;--txt-m:#a8c4ab;
-  }
-  body{font-family:'Inter',sans-serif!important;background:var(--cream)!important;color:#1a2e1d!important;}
-  /* NAVBAR */
-  header{background:var(--gn-dark)!important;border-bottom:1px solid var(--gn-border)!important;}
-  header .text-base.font-bold,header .text-gray-800.font-bold{color:var(--gold)!important;font-family:'Playfair Display',serif!important;}
-  header .text-gray-400{color:var(--txt-m)!important;}
-  header img.rounded-full{border-color:var(--gold-dim)!important;}
-  header .bg-teal-50{background:rgba(201,168,76,.15)!important;}
-  header .text-teal-700{color:var(--gold)!important;}
-  header .border-teal-200{border-color:rgba(201,168,76,.35)!important;}
-  /* DROPDOWN */
-  #avatarDropdown{background:#fff!important;border:1px solid var(--cream-dk)!important;box-shadow:0 8px 32px rgba(0,0,0,.18)!important;border-radius:12px!important;}
-  #avatarDropdown .bg-gradient-to-r{background:var(--gn-mid)!important;}
-  #avatarDropdown .text-white.font-bold{color:var(--txt-w)!important;}
-  #avatarDropdown .text-teal-100{color:var(--txt-m)!important;}
-  /* SIDEBAR */
-  aside{background:var(--gn-dark)!important;border-right:1px solid var(--gn-border)!important;}
-  aside a,aside button{color:var(--txt-m)!important;}
-  aside a:hover,aside button:hover{background:var(--gn-hover)!important;color:var(--gold-lt)!important;}
-  aside a.text-teal-600,aside .bg-teal-50.font-semibold{background:var(--gn-hover)!important;color:var(--gold)!important;border-left:3px solid var(--gold)!important;}
-  aside .border-gray-100{border-color:var(--gn-border)!important;}
-  aside .hover\:bg-red-50:hover{background:rgba(192,57,43,.15)!important;color:#ff6b6b!important;}
-  /* ANNOUNCE BAR */
-  .bg-teal-600{background:var(--gn-mid)!important;}
-  .bg-teal-600 .bg-white{background:rgba(201,168,76,.18)!important;}
-  .bg-teal-600 .text-teal-700{color:var(--gold)!important;}
-  /* MAIN BG */
-  main.bg-gray-100,.bg-gray-100{background:var(--cream)!important;}
-  /* HERO */
-  .rounded-xl.text-white[style*="linear-gradient"]{background:linear-gradient(135deg,rgba(10,31,16,.94) 0%,rgba(26,58,36,.82) 55%,rgba(30,64,40,.65) 100%),url('https://images.unsplash.com/photo-1562774053-701939374585?w=1200&q=80')!important;background-size:cover!important;background-position:center!important;border:1px solid var(--gn-border)!important;}
-  .rounded-xl.text-white[style*="linear-gradient"] .text-sm.font-light,.rounded-xl.text-white[style*="linear-gradient"] .text-sm.opacity-75{color:var(--gold)!important;opacity:1!important;}
-  .rounded-xl.text-white[style*="linear-gradient"] h2{font-family:'Playfair Display',serif!important;}
-  .rounded-xl.text-white[style*="linear-gradient"] .opacity-60{color:var(--txt-m)!important;opacity:1!important;}
-  .rounded-xl.text-white[style*="linear-gradient"] button.bg-white,
-  .rounded-xl.text-white[style*="linear-gradient"] a.bg-white{background:var(--gold)!important;color:var(--gn-darkest)!important;border:none!important;font-weight:700!important;}
-  /* STAT CARDS */
-  .bg-white.rounded-xl.border.border-gray-100.shadow-sm.p-5{background:var(--gn-card)!important;border-color:var(--gn-border)!important;box-shadow:0 4px 24px rgba(0,0,0,.35)!important;}
-  .bg-white.rounded-xl.border.border-gray-100.shadow-sm.p-5 .text-3xl{color:var(--txt-w)!important;}
-  .bg-white.rounded-xl.border.border-gray-100.shadow-sm.p-5 .text-xs{color:var(--txt-m)!important;}
-  /* COLOR OVERRIDES */
-  .text-teal-600{color:var(--gold)!important;}
-  .text-teal-800{color:var(--gn-mid)!important;}
-  .text-amber-500{color:#d4a017!important;}
-  .text-green-600{color:#4ade80!important;}
-  .text-red-500{color:#f87171!important;}
-  .text-indigo-500{color:#a78bfa!important;}
-  /* SECTION WHITE CARDS */
-  .bg-white.rounded-xl.border.border-gray-100.shadow-sm:not(.p-5){background:#fff!important;border-color:var(--cream-dk)!important;}
-  /* SECTION HEADERS inside white cards */
-  .bg-white .flex.items-center.justify-between.px-6.py-4.border-b{background:var(--gn-card)!important;border-color:var(--gn-border)!important;}
-  .bg-white .flex.items-center.justify-between.px-6.py-4.border-b *{color:var(--txt-w)!important;}
-  .bg-white .flex.items-center.justify-between.px-6.py-4.border-b .text-gray-400{color:var(--txt-m)!important;}
-  /* BUTTONS */
-  .bg-teal-600.text-white:not(.bg-teal-600 .bg-white){background:var(--gold)!important;color:var(--gn-darkest)!important;font-weight:700!important;}
-  .hover\:bg-teal-700:hover{background:var(--gold-lt)!important;}
-  /* INPUT */
-  input,textarea,select{border-color:var(--cream-dkr)!important;background:#faf7f2!important;color:#1a2e1d!important;}
-  input:focus,textarea:focus,select:focus{border-color:var(--gn-mid)!important;box-shadow:0 0 0 2px rgba(26,58,36,.14)!important;outline:none!important;}
-  /* USER ROWS */
-  .flex.items-center.justify-between.p-4.rounded-xl.border{border-color:var(--cream-dk)!important;}
-  .flex.items-center.justify-between.p-4.rounded-xl.border:hover{background:#f8f4ec!important;}
-  .w-10.h-10.rounded-full.bg-indigo-100{background:rgba(167,139,250,.18)!important;}
-  .w-10.h-10.rounded-full.bg-amber-100{background:rgba(201,168,76,.18)!important;}
-  .text-indigo-600{color:#a78bfa!important;}
-  .text-amber-600{color:var(--gold)!important;}
-  /* BADGES */
-  .bg-green-50.text-green-700{background:rgba(74,222,128,.12)!important;color:#166534!important;}
-  .bg-red-50.text-red-600{background:rgba(248,113,113,.1)!important;color:#991b1b!important;}
-  /* TABLE */
-  .grid.grid-cols-5.text-xs.font-semibold.text-gray-400,.grid.grid-cols-6.text-xs.font-semibold.text-gray-400{color:#6b9470!important;border-color:var(--cream-dk)!important;}
-  .border-b.border-gray-50{border-color:#f0ece2!important;}
-  .hover\:bg-gray-50:hover{background:#faf7f2!important;}
-  .w-8.h-8.bg-teal-50{background:rgba(26,58,36,.1)!important;}
-  /* DEPT CHIPS */
-  .bg-gray-50{background:#f5f0e8!important;}
-  /* MODAL */
-  .bg-gradient-to-r.from-teal-700.to-teal-500{background:var(--gn-mid)!important;}
-  .bg-gradient-to-r.from-teal-700.to-teal-500 .text-teal-100{color:var(--txt-m)!important;}
-  .bg-gradient-to-r.from-teal-700.to-teal-500 .text-teal-200{color:var(--gold)!important;}
-  /* PROFILE NAV */
-  nav a.bg-teal-50,.bg-teal-50.border-l-4.border-teal-500{background:rgba(26,58,36,.08)!important;border-left-color:var(--gn-mid)!important;color:var(--gn-mid)!important;}
-  .text-teal-700.font-semibold{color:var(--gn-mid)!important;}
-  .border-teal-500{border-color:var(--gn-mid)!important;}
-  .text-teal-600.uppercase.tracking-widest{color:var(--gn-mid)!important;}
-  .bg-teal-50.text-teal-700.border.border-teal-100{background:rgba(26,58,36,.08)!important;color:var(--gn-mid)!important;border-color:rgba(26,58,36,.2)!important;}
-  /* SEARCH */
-  .bg-gray-100.border.border-gray-200.rounded-full,.bg-gray-50.border.border-gray-200{background:rgba(255,255,255,.6)!important;border-color:var(--cream-dk)!important;}
-  /* Fix: input inside search pill must be transparent — no bg box */
-  .bg-gray-100.border.border-gray-200.rounded-full input,
-  .bg-gray-50.border.border-gray-200 input {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-  }
-  /* Placeholder white for search */
-  #searchInput::placeholder { color: white !important; opacity: 1 !important; }
-  /* FILE SEARCH DROPDOWN */
-  #fileDropdown{background:#fff!important;border-color:var(--cream-dk)!important;}
-  /* PAGINATION */
-  .bg-gray-50.flex.items-center.justify-between.border-t{background:#f5f0e8!important;border-color:var(--cream-dk)!important;}
-  /* NOTIFICATIONS */
-  .bg-green-50:not(.text-green-700){background:#f0faf2!important;}
-  /* DELETE PAGE WARNING */
-  .bg-red-50.border.border-red-100{background:rgba(192,57,43,.05)!important;border-color:rgba(192,57,43,.2)!important;}
-  .bg-red-500{background:#c0392b!important;}
-  .hover\:bg-red-600:hover{background:#a93226!important;}
-  /* LOGIN */
-  .bg-white.rounded.shadow-2xl{background:var(--gn-dark)!important;border:1px solid var(--gn-border)!important;}
-  .bg-white.rounded.shadow-2xl h2{color:var(--txt-w)!important;font-family:'Playfair Display',serif!important;}
-  .bg-white.rounded.shadow-2xl p,.bg-white.rounded.shadow-2xl label{color:var(--txt-m)!important;}
-  .bg-\[\#eef2f7\]{background:rgba(255,255,255,.07)!important;border-color:var(--gn-border)!important;}
-  .focus-within\:border-green-500:focus-within{border-color:var(--gold)!important;}
-  .focus-within\:bg-green-50:focus-within{background:rgba(201,168,76,.06)!important;}
-  .bg-\[\#eef2f7\] input{color:var(--txt-w)!important;background:transparent!important;}
-  .bg-\[\#eef2f7\] .material-icons{color:var(--txt-m)!important;}
-  .bg-green-600{background:var(--gold)!important;color:var(--gn-darkest)!important;}
-  .hover\:bg-green-700:hover{background:var(--gold-lt)!important;}
-  .text-green-600{color:var(--gold)!important;}
-  .accent-green-600{accent-color:var(--gold)!important;}
-  /* ERROR MSG */
-  #errorMsg,.bg-red-50.border.border-red-200{background:rgba(192,57,43,.08)!important;border-color:rgba(192,57,43,.25)!important;}
-  /* SCROLLBAR */
-  ::-webkit-scrollbar{width:6px;height:6px;}
-  ::-webkit-scrollbar-track{background:var(--cream-dk);}
-  ::-webkit-scrollbar-thumb{background:var(--gn-border);border-radius:4px;}
-  ::-webkit-scrollbar-thumb:hover{background:var(--gn-mid);}
-  </style>
 </head>
 <body class="font-sans text-gray-800 bg-gray-100">
 
@@ -173,7 +36,7 @@
         <div class="flex items-center bg-gray-100 border border-gray-200 rounded-full px-4 py-1.5 gap-2">
           <span class="text-gray-400 text-sm">🔍</span>
           <input type="text" id="searchInput" placeholder="Search files or teachers..."
-            class="bg-transparent outline-none text-sm text-gray-700 w-56 placeholder-white"/>
+            class="bg-transparent outline-none text-sm text-gray-700 w-56"/>
         </div>
         <div id="searchResults"
           class="hidden absolute top-10 right-0 w-full min-w-[320px] bg-white border border-gray-200 rounded-xl shadow-xl z-50 max-h-72 overflow-y-auto">
@@ -212,6 +75,11 @@
           <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Track Files</span>
       </a>
 
+        <a href="admin.html"
+          class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">⚙️</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Admin Controls</span>
+        </a>
 
         <a href="notifications.html"
           class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
@@ -233,6 +101,17 @@
          MAIN SCROLLABLE CONTENT
     ═══════════════════════════════════ -->
     <main class="flex-1 overflow-y-auto bg-gray-100">
+
+      <!-- Announcements ticker (green bar, HEC style) -->
+      <div class="bg-teal-600 text-white px-6 py-2.5 flex items-center gap-4 text-sm">
+        <span class="bg-white text-teal-700 font-bold px-3 py-1 rounded text-xs shrink-0 whitespace-nowrap">
+          📢 Announcements
+        </span>
+        <span class="truncate opacity-90 text-xs">
+          Welcome to E-Route — Assign files to teachers, track progress, and manage inter-departmental transfers digitally.
+        </span>
+      </div>
+
       <div class="p-6 space-y-5">
 
         <!-- Welcome Banner (HEC-style green gradient) -->
@@ -248,8 +127,8 @@
             <h2 class="text-2xl font-bold uppercase tracking-wide" id="hodNameBanner"></h2>
             <p class="text-xs opacity-60 mt-1">Head of Department — E-Route File Portal</p>
             <button onclick="openAssignModal()"
-              class="mt-4 bg-white rounded-xl border border-gray-100 shadow-sm px-5 py-2 rounded-lg font-semibold hover:bg-gray-50 transition text-sm shadow">
-              Assign New File
+              class="mt-4 bg-white text-teal-800 px-5 py-2 rounded-lg font-semibold hover:bg-gray-50 transition text-sm shadow">
+              + Assign New File
             </button>
           </div>
 
@@ -282,18 +161,19 @@
           <!-- Recent File Assignments table -->
           <section class="lg:col-span-2 bg-white rounded-xl border border-gray-100 shadow-sm p-6">
             <div class="flex justify-between items-center mb-4">
-              <h2 class="text-sm font-bold text-gray-700 uppercase tracking-wide">Recent Files</h2>
+              <h2 class="text-sm font-bold text-gray-700 uppercase tracking-wide">Recent File Assignments</h2>
               <button onclick="location.href='track.html'"
                 class="text-teal-600 hover:text-teal-800 text-sm font-semibold transition">
-                View All
+                View All →
               </button>
             </div>
             <!-- Column headers -->
             <div class="grid grid-cols-5 text-xs font-semibold text-gray-400 uppercase tracking-wide pb-2 border-b border-gray-100">
-              <span class="col-span-2">File Name</span>
+              <span>File Name</span>
               <span>Teacher</span>
               <span>Department</span>
-              <span>Status</span>
+              <span>Date</span>
+              <span>Time</span>
             </div>
             <div id="recentFiles" class="space-y-0.5 mt-2">
               <p class="text-gray-400 py-6 text-sm text-center">Loading...</p>
@@ -335,10 +215,10 @@
                      file:mr-4 file:py-2 file:px-4
                      file:rounded-lg file:border-0
                      file:text-sm file:font-semibold
-                     file:bg-teal-900 file:text-white
+                     file:bg-teal-600 file:text-white
                      hover:file:bg-teal-700
                      cursor-pointer border border-gray-200 rounded-xl bg-gray-50" required/>
-            <div id="filePreview" class="mt-1.5 text-xs text-teal-700 font-medium"></div>
+            <div id="filePreview" class="mt-1.5 text-xs text-teal-600 font-medium"></div>
           </div>
 
           <!-- Department Dropdown -->
@@ -374,8 +254,8 @@
               Clear
             </button>
             <button type="submit" id="submitBtn"
-              class="flex-1 bg-teal-900 hover:bg-teal-700 text-white py-2.5 px-4 rounded-xl font-semibold text-sm transition">
-              Assign
+              class="flex-1 bg-teal-600 hover:bg-teal-700 text-white py-2.5 px-4 rounded-xl font-semibold text-sm transition">
+              🚀 Upload & Assign
             </button>
           </div>
         </form>
@@ -398,125 +278,6 @@
     const savedPic = localStorage.getItem('profilePic');
     if (savedPic) document.getElementById('topbarPic').src = savedPic;
 
-    // ── FILE TRACKING MODAL ──────────────────────────────
-    function openTrackingModal(fileId) {
-      const file = allFiles.find(f => f._id === fileId);
-      if (!file) return;
-
-      // Build steps
-      const steps = [];
-
-      // Step 1 — Assigned (always exists)
-      steps.push({
-        icon: '📁',
-        label: 'File Assigned',
-        desc: `Assigned to ${file.teacher?.name || 'Teacher'} (${file.department || ''})`,
-        date: file.createdAt ? new Date(file.createdAt) : null,
-        done: true,
-        color: 'teal'
-      });
-
-      // Step 2 — In Review / Pending
-      steps.push({
-        icon: '👀',
-        label: 'Under Review',
-        desc: 'Teacher is reviewing the file',
-        date: file.createdAt ? new Date(new Date(file.createdAt).getTime() + 60000) : null,
-        done: ['approved','rejected','revised'].includes(file.status),
-        color: 'blue'
-      });
-
-      // Step 3 — Teacher Action
-      const actionDone = ['approved','rejected','revised'].includes(file.status);
-      const actionDate = file.updatedAt ? new Date(file.updatedAt) : null;
-      let actionIcon, actionLabel, actionDesc, actionColor;
-      if (file.status === 'approved') {
-        actionIcon = '✅'; actionLabel = 'Approved'; actionColor = 'green';
-        actionDesc = 'Teacher approved the file' + (file.signedFileUrl ? ' with digital signature' : '');
-      } else if (file.status === 'rejected') {
-        actionIcon = '❌'; actionLabel = 'Rejected'; actionColor = 'red';
-        actionDesc = 'Teacher rejected the file';
-      } else if (file.status === 'revised') {
-        actionIcon = '📝'; actionLabel = 'Revised'; actionColor = 'blue';
-        actionDesc = `Teacher submitted a revised version (v${file.versions?.length || 1})`;
-      } else {
-        actionIcon = '⏳'; actionLabel = 'Awaiting Action'; actionColor = 'amber';
-        actionDesc = 'Waiting for teacher to approve, reject or revise';
-      }
-      steps.push({ icon: actionIcon, label: actionLabel, desc: actionDesc, date: actionDone ? actionDate : null, done: actionDone, color: actionColor });
-
-      // Step 4 — Done
-      const finalDone = ['approved','rejected','revised'].includes(file.status);
-      steps.push({
-        icon: '🏁',
-        label: 'Completed',
-        desc: finalDone
-          ? (file.status === 'approved' ? 'File approved and signed — process complete'
-           : file.status === 'rejected' ? 'File rejected — process complete'
-           : 'File revised and resubmitted — process complete')
-          : 'Waiting for completion',
-        date: finalDone ? actionDate : null,
-        done: finalDone,
-        color: 'teal'
-      });
-
-      // Color map
-      const colorMap = {
-        teal:  { bg: 'bg-teal-100',  text: 'text-teal-600',  border: 'border-teal-400',  line: 'bg-teal-400'  },
-        green: { bg: 'bg-green-100', text: 'text-green-600', border: 'border-green-400', line: 'bg-green-400' },
-        blue:  { bg: 'bg-blue-100',  text: 'text-blue-600',  border: 'border-blue-400',  line: 'bg-blue-400'  },
-        red:   { bg: 'bg-red-100',   text: 'text-red-500',   border: 'border-red-400',   line: 'bg-red-400'   },
-        amber: { bg: 'bg-amber-100', text: 'text-amber-600', border: 'border-amber-400', line: 'bg-amber-300' },
-        gray:  { bg: 'bg-gray-100',  text: 'text-gray-400',  border: 'border-gray-300',  line: 'bg-gray-200'  },
-      };
-
-      // Build steps HTML
-      let stepsHtml = '';
-      steps.forEach((step, i) => {
-        const c = colorMap[step.done ? step.color : 'gray'];
-        const isLast = i === steps.length - 1;
-        stepsHtml += `
-          <div class="flex gap-4">
-            <!-- Icon + Line -->
-            <div class="flex flex-col items-center">
-              <div class="w-10 h-10 rounded-full ${c.bg} ${c.border} border-2 flex items-center justify-center text-lg flex-shrink-0">
-                ${step.icon}
-              </div>
-              ${!isLast ? `<div class="w-0.5 flex-1 mt-1 ${c.line} min-h-[32px]"></div>` : ''}
-            </div>
-            <!-- Content -->
-            <div class="pb-6 flex-1">
-              <div class="flex items-center justify-between">
-                <p class="font-bold text-sm ${step.done ? 'text-gray-800' : 'text-gray-400'}">${step.label}</p>
-                ${step.done && step.date ? `<span class="text-xs text-gray-400">${step.date.toLocaleDateString('en-PK')} ${step.date.toLocaleTimeString('en-PK', {hour:'2-digit', minute:'2-digit'})}</span>` : ''}
-              </div>
-              <p class="text-xs text-gray-500 mt-0.5">${step.desc}</p>
-              ${step.done && !step.date ? '<span class="text-xs text-gray-300 italic">Date not recorded</span>' : ''}
-            </div>
-          </div>`;
-      });
-
-      // Set modal content
-      document.getElementById('trackingFileName').textContent = file.fileName;
-      document.getElementById('trackingTeacher').textContent  = file.teacher?.name || 'N/A';
-      document.getElementById('trackingDept').textContent     = file.department || '—';
-      document.getElementById('trackingSteps').innerHTML      = stepsHtml;
-
-      // View link
-      const viewUrl = file.signedFileUrl || file.revisedFileUrl || file.fileUrl;
-      document.getElementById('trackingViewBtn').href = viewUrl || '#';
-
-      document.getElementById('trackingModal').classList.remove('hidden');
-    }
-
-    function closeTrackingModal() {
-      document.getElementById('trackingModal').classList.add('hidden');
-    }
-
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') closeTrackingModal();
-    });
-
     function signOut() { localStorage.clear(); window.location.href = 'login.html'; }
 
     let allFiles        = [];
@@ -524,7 +285,6 @@
 
     async function loadRecentFiles() {
       try {
-        console.log("Fetching files for HOD...");
         const res  = await fetch('http://localhost:5000/api/files', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') } });
         const data = await res.json();
         if (data.success) {
@@ -557,23 +317,18 @@
       }
       container.innerHTML = '';
       files.forEach(file => {
-        const sc = file.status === 'approved' ? 'text-green-600 bg-green-50 border border-green-100'
-                 : file.status === 'rejected' ? 'text-red-500 bg-red-50 border border-red-100'
-                 : file.status === 'revised'  ? 'text-blue-500 bg-blue-50 border border-blue-100'
-                 : 'text-amber-500 bg-yellow-50 border border-yellow-100';
+        const sc = file.status === 'approved' ? 'text-green-600 bg-green-50 border-green-100'
+                 : file.status === 'rejected' ? 'text-red-500 bg-red-50 border-red-100'
+                 : 'text-amber-500 bg-yellow-50 border-yellow-100';
         const sl = file.status === 'approved' ? 'Approved'
-                 : file.status === 'rejected' ? 'Rejected'
-                 : file.status === 'revised'  ? 'Revised'  : 'Pending';
+                 : file.status === 'rejected' ? 'Rejected' : 'Pending';
         container.innerHTML += `
           <div class="grid grid-cols-5 gap-2 items-center py-3 border-b border-gray-50 hover:bg-gray-50 transition text-sm rounded">
-            <button onclick="openTrackingModal('${file._id}')"
-              class="col-span-2 flex items-center gap-2 text-left group">
-              <span class="text-teal-500">📄</span>
-              <span class="font-semibold text-teal-600 group-hover:underline truncate" title="${file.fileName}">${file.fileName}</span>
-            </button>
+            <span class="font-semibold text-gray-700 truncate" title="${file.fileName}">📄 ${file.fileName}</span>
             <span class="text-gray-600">${file.teacher?.name || 'N/A'}</span>
-            <span class="text-gray-400 text-xs">${file.department || '—'}</span>
-            <span class="text-xs font-semibold px-2 py-0.5 rounded-full w-fit ${sc}">${sl}</span>
+            <span class="text-gray-400">${file.department || '—'}</span>
+            <span class="text-gray-500 text-xs">${file.createdAt ? new Date(file.createdAt).toLocaleDateString('en-PK') : '—'}</span>
+            <span class="text-gray-500 text-xs">${file.createdAt ? new Date(file.createdAt).toLocaleTimeString('en-PK', {hour:'2-digit', minute:'2-digit'}) : '—'}</span>
           </div>`;
       });
     }
@@ -781,7 +536,7 @@
         const data = await res.json();
 
         if (data.success) {
-          showAssignMessage('File uploaded & assigned successfully!', 'success');
+          showAssignMessage('✅ File uploaded & assigned successfully!', 'success');
           setTimeout(() => { 
             resetAssignForm(); 
             closeAssignModal(); 
@@ -794,7 +549,7 @@
         showAssignMessage('Server error', 'error');
       } finally {
         btn.disabled    = false;
-        btn.textContent = 'Upload & Assign';
+        btn.textContent = '🚀 Upload & Assign';
       }
     });
 
@@ -820,43 +575,5 @@
     // ── Initial page load ──
     loadRecentFiles();
   </script>
-  <!-- ═══ FILE TRACKING MODAL ═══ -->
-  <div id="trackingModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-fadeIn">
-
-      <!-- Header -->
-      <div class="bg-gradient-to-r from-teal-700 to-teal-500 px-6 py-5">
-        <div class="flex items-start justify-between">
-          <div>
-            <p class="text-teal-600 text-xs font-semibold uppercase tracking-wide mb-1">File Tracking</p>
-            <h3 id="trackingFileName" class="text-white font-bold text-lg leading-tight truncate max-w-xs"></h3>
-            <p class="text-teal-100 text-xs mt-1">
-              <span id="trackingTeacher"></span> &bull; <span id="trackingDept"></span>
-            </p>
-          </div>
-          <button onclick="closeTrackingModal()" class="text-white/70 hover:text-white text-2xl leading-none ml-4">&times;</button>
-        </div>
-      </div>
-
-      <!-- Steps -->
-      <div class="px-6 py-5 max-h-96 overflow-y-auto">
-        <p class="text-xs font-bold text-gray-400 uppercase tracking-wide mb-4">Shipment Progress</p>
-        <div id="trackingSteps"></div>
-      </div>
-
-      <!-- Footer -->
-      <div class="px-6 py-4 border-t border-gray-100 flex justify-between items-center">
-        <a id="trackingViewBtn" href="#" target="_blank"
-          class="bg-teal-900 hover:bg-teal-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
-          View File
-        </a>
-        <button onclick="closeTrackingModal()"
-          class="text-gray-400 hover:text-gray-600 text-sm font-medium transition">
-          Close
-        </button>
-      </div>
-    </div>
-  </div>
-
 </body>
 </html>

@@ -5,134 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Notifications - E-Route</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-  /* ── E-ROUTE FOREST GREEN THEME ── */
-  :root {
-    --gn-darkest:#0a1f10;--gn-dark:#0f2d1a;--gn-mid:#1a3a24;--gn-card:#1e4028;
-    --gn-hover:#254d30;--gn-border:#2a5535;--gold:#c9a84c;--gold-lt:#e2c97a;
-    --gold-dim:#9e7d35;--cream:#f5f0e8;--cream-dk:#ede6d6;--cream-dkr:#ddd4be;
-    --txt-w:#f0ece2;--txt-m:#a8c4ab;
-  }
-  body{font-family:'Inter',sans-serif!important;background:var(--cream)!important;color:#1a2e1d!important;}
-  /* NAVBAR */
-  header{background:var(--gn-dark)!important;border-bottom:1px solid var(--gn-border)!important;}
-  header .text-base.font-bold,header .text-gray-800.font-bold{color:var(--gold)!important;font-family:'Playfair Display',serif!important;}
-  header .text-gray-400{color:var(--txt-m)!important;}
-  header img.rounded-full{border-color:var(--gold-dim)!important;}
-  header .bg-teal-50{background:rgba(201,168,76,.15)!important;}
-  header .text-teal-700{color:var(--gold)!important;}
-  header .border-teal-200{border-color:rgba(201,168,76,.35)!important;}
-  /* DROPDOWN */
-  #avatarDropdown{background:#fff!important;border:1px solid var(--cream-dk)!important;box-shadow:0 8px 32px rgba(0,0,0,.18)!important;border-radius:12px!important;}
-  #avatarDropdown .bg-gradient-to-r{background:var(--gn-mid)!important;}
-  #avatarDropdown .text-white.font-bold{color:var(--txt-w)!important;}
-  #avatarDropdown .text-teal-100{color:var(--txt-m)!important;}
-  /* SIDEBAR */
-  aside{background:var(--gn-dark)!important;border-right:1px solid var(--gn-border)!important;}
-  aside a,aside button{color:var(--txt-m)!important;}
-  aside a:hover,aside button:hover{background:var(--gn-hover)!important;color:var(--gold-lt)!important;}
-  aside a.text-teal-600,aside .bg-teal-50.font-semibold{background:var(--gn-hover)!important;color:var(--gold)!important;border-left:3px solid var(--gold)!important;}
-  aside .border-gray-100{border-color:var(--gn-border)!important;}
-  aside .hover\:bg-red-50:hover{background:rgba(192,57,43,.15)!important;color:#ff6b6b!important;}
-  /* ANNOUNCE BAR */
-  .bg-teal-600{background:var(--gn-mid)!important;}
-  .bg-teal-600 .bg-white{background:rgba(201,168,76,.18)!important;}
-  .bg-teal-600 .text-teal-700{color:var(--gold)!important;}
-  /* MAIN BG */
-  main.bg-gray-100,.bg-gray-100{background:var(--cream)!important;}
-  /* HERO */
-  .rounded-xl.text-white[style*="linear-gradient"]{background:linear-gradient(135deg,rgba(10,31,16,.94) 0%,rgba(26,58,36,.82) 55%,rgba(30,64,40,.65) 100%),url('https://images.unsplash.com/photo-1562774053-701939374585?w=1200&q=80')!important;background-size:cover!important;background-position:center!important;border:1px solid var(--gn-border)!important;}
-  .rounded-xl.text-white[style*="linear-gradient"] .text-sm.font-light,.rounded-xl.text-white[style*="linear-gradient"] .text-sm.opacity-75{color:var(--gold)!important;opacity:1!important;}
-  .rounded-xl.text-white[style*="linear-gradient"] h2{font-family:'Playfair Display',serif!important;}
-  .rounded-xl.text-white[style*="linear-gradient"] .opacity-60{color:var(--txt-m)!important;opacity:1!important;}
-  .rounded-xl.text-white[style*="linear-gradient"] button.bg-white,
-  .rounded-xl.text-white[style*="linear-gradient"] a.bg-white{background:var(--gold)!important;color:var(--gn-darkest)!important;border:none!important;font-weight:700!important;}
-  /* STAT CARDS */
-  .bg-white.rounded-xl.border.border-gray-100.shadow-sm.p-5{background:var(--gn-card)!important;border-color:var(--gn-border)!important;box-shadow:0 4px 24px rgba(0,0,0,.35)!important;}
-  .bg-white.rounded-xl.border.border-gray-100.shadow-sm.p-5 .text-3xl{color:var(--txt-w)!important;}
-  .bg-white.rounded-xl.border.border-gray-100.shadow-sm.p-5 .text-xs{color:var(--txt-m)!important;}
-  /* COLOR OVERRIDES */
-  .text-teal-600{color:var(--gold)!important;}
-  .text-teal-800{color:var(--gn-mid)!important;}
-  .text-amber-500{color:#d4a017!important;}
-  .text-green-600{color:#4ade80!important;}
-  .text-red-500{color:#f87171!important;}
-  .text-indigo-500{color:#a78bfa!important;}
-  /* SECTION WHITE CARDS */
-  .bg-white.rounded-xl.border.border-gray-100.shadow-sm:not(.p-5){background:#fff!important;border-color:var(--cream-dk)!important;}
-  /* SECTION HEADERS inside white cards */
-  .bg-white .flex.items-center.justify-between.px-6.py-4.border-b{background:var(--gn-card)!important;border-color:var(--gn-border)!important;}
-  .bg-white .flex.items-center.justify-between.px-6.py-4.border-b *{color:var(--txt-w)!important;}
-  .bg-white .flex.items-center.justify-between.px-6.py-4.border-b .text-gray-400{color:var(--txt-m)!important;}
-  /* BUTTONS */
-  .bg-teal-600.text-white:not(.bg-teal-600 .bg-white){background:var(--gold)!important;color:var(--gn-darkest)!important;font-weight:700!important;}
-  .hover\:bg-teal-700:hover{background:var(--gold-lt)!important;}
-  /* INPUT */
-  input,textarea,select{border-color:var(--cream-dkr)!important;background:#faf7f2!important;color:#1a2e1d!important;}
-  input:focus,textarea:focus,select:focus{border-color:var(--gn-mid)!important;box-shadow:0 0 0 2px rgba(26,58,36,.14)!important;outline:none!important;}
-  /* USER ROWS */
-  .flex.items-center.justify-between.p-4.rounded-xl.border{border-color:var(--cream-dk)!important;}
-  .flex.items-center.justify-between.p-4.rounded-xl.border:hover{background:#f8f4ec!important;}
-  .w-10.h-10.rounded-full.bg-indigo-100{background:rgba(167,139,250,.18)!important;}
-  .w-10.h-10.rounded-full.bg-amber-100{background:rgba(201,168,76,.18)!important;}
-  .text-indigo-600{color:#a78bfa!important;}
-  .text-amber-600{color:var(--gold)!important;}
-  /* BADGES */
-  .bg-green-50.text-green-700{background:rgba(74,222,128,.12)!important;color:#166534!important;}
-  .bg-red-50.text-red-600{background:rgba(248,113,113,.1)!important;color:#991b1b!important;}
-  /* TABLE */
-  .grid.grid-cols-6.text-xs.font-semibold.text-gray-400{color:#6b9470!important;border-color:var(--cream-dk)!important;}
-  .border-b.border-gray-50{border-color:#f0ece2!important;}
-  .hover\:bg-gray-50:hover{background:#faf7f2!important;}
-  .w-8.h-8.bg-teal-50{background:rgba(26,58,36,.1)!important;}
-  /* DEPT CHIPS */
-  .bg-gray-50{background:#f5f0e8!important;}
-  /* MODAL */
-  .bg-gradient-to-r.from-teal-700.to-teal-500{background:var(--gn-mid)!important;}
-  .bg-gradient-to-r.from-teal-700.to-teal-500 .text-teal-100{color:var(--txt-m)!important;}
-  .bg-gradient-to-r.from-teal-700.to-teal-500 .text-teal-200{color:var(--gold)!important;}
-  /* PROFILE NAV */
-  nav a.bg-teal-50,.bg-teal-50.border-l-4.border-teal-500{background:rgba(26,58,36,.08)!important;border-left-color:var(--gn-mid)!important;color:var(--gn-mid)!important;}
-  .text-teal-700.font-semibold{color:var(--gn-mid)!important;}
-  .border-teal-500{border-color:var(--gn-mid)!important;}
-  .text-teal-600.uppercase.tracking-widest{color:var(--gn-mid)!important;}
-  .bg-teal-50.text-teal-700.border.border-teal-100{background:rgba(26,58,36,.08)!important;color:var(--gn-mid)!important;border-color:rgba(26,58,36,.2)!important;}
-  /* SEARCH */
-  .bg-gray-100.border.border-gray-200.rounded-full,.bg-gray-50.border.border-gray-200{background:rgba(255,255,255,.6)!important;border-color:var(--cream-dk)!important;}
-  /* FILE SEARCH DROPDOWN */
-  #fileDropdown{background:#fff!important;border-color:var(--cream-dk)!important;}
-  /* PAGINATION */
-  .bg-gray-50.flex.items-center.justify-between.border-t{background:#f5f0e8!important;border-color:var(--cream-dk)!important;}
-  /* NOTIFICATIONS */
-  .bg-green-50:not(.text-green-700){background:#f0faf2!important;}
-  /* DELETE PAGE WARNING */
-  .bg-red-50.border.border-red-100{background:rgba(192,57,43,.05)!important;border-color:rgba(192,57,43,.2)!important;}
-  .bg-red-500{background:#c0392b!important;}
-  .hover\:bg-red-600:hover{background:#a93226!important;}
-  /* LOGIN */
-  .bg-white.rounded.shadow-2xl{background:var(--gn-dark)!important;border:1px solid var(--gn-border)!important;}
-  .bg-white.rounded.shadow-2xl h2{color:var(--txt-w)!important;font-family:'Playfair Display',serif!important;}
-  .bg-white.rounded.shadow-2xl p,.bg-white.rounded.shadow-2xl label{color:var(--txt-m)!important;}
-  .bg-\[\#eef2f7\]{background:rgba(255,255,255,.07)!important;border-color:var(--gn-border)!important;}
-  .focus-within\:border-green-500:focus-within{border-color:var(--gold)!important;}
-  .focus-within\:bg-green-50:focus-within{background:rgba(201,168,76,.06)!important;}
-  .bg-\[\#eef2f7\] input{color:var(--txt-w)!important;background:transparent!important;}
-  .bg-\[\#eef2f7\] .material-icons{color:var(--txt-m)!important;}
-  .bg-green-600{background:var(--gold)!important;color:var(--gn-darkest)!important;}
-  .hover\:bg-green-700:hover{background:var(--gold-lt)!important;}
-  .text-green-600{color:var(--gold)!important;}
-  .accent-green-600{accent-color:var(--gold)!important;}
-  /* ERROR MSG */
-  #errorMsg,.bg-red-50.border.border-red-200{background:rgba(192,57,43,.08)!important;border-color:rgba(192,57,43,.25)!important;}
-  /* SCROLLBAR */
-  ::-webkit-scrollbar{width:6px;height:6px;}
-  ::-webkit-scrollbar-track{background:var(--cream-dk);}
-  ::-webkit-scrollbar-thumb{background:var(--gn-border);border-radius:4px;}
-  ::-webkit-scrollbar-thumb:hover{background:var(--gn-mid);}
-  </style>
 </head>
 <body class="font-sans text-gray-800 bg-gray-100">
   <script>if (!localStorage.getItem('token')) window.location.href = 'login.html';</script>
@@ -184,6 +56,14 @@
           <span class="text-lg w-6 text-center flex-shrink-0">📈</span>
           <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Track Files</span>
         </a>
+        <a href="assign.html" class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">📤</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Assign File</span>
+        </a>
+        <a href="admin.html" class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
+          <span class="text-lg w-6 text-center flex-shrink-0">⚙️</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Admin Controls</span>
+        </a>
         <a href="notifications.html" class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-teal-600 bg-teal-50 font-semibold text-sm whitespace-nowrap">
           <span class="text-lg w-6 text-center flex-shrink-0">🔔</span>
           <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Notifications</span>
@@ -210,7 +90,7 @@
           <h2 class="text-2xl font-bold uppercase tracking-wide">Notifications</h2>
           <p class="text-xs opacity-60 mt-1">Stay updated on all file activity</p>
           <button onclick="markAllRead()"
-            class=" mt-4 bg-[#1a3a24] hover:bg-[#254d30] border border-[#2a5535] text-white px-5 py-2 rounded-lg font-semibold transition text-sm">
+            class="mt-4 bg-white text-teal-800 px-5 py-2 rounded-lg font-semibold hover:bg-gray-50 transition text-sm shadow">
             ✓ Mark All as Read
           </button>
         </div>
@@ -232,59 +112,61 @@
   </div>
   <script>
     const token = localStorage.getItem('token');
-  const userId = localStorage.getItem('userMongoId') || localStorage.getItem('userId');
+    const userId = localStorage.getItem('userId');
     let notificationIds = [];
 
-   async function loadNotifications() {
-  try {
-    const role = localStorage.getItem('userRole');
-    const res = await fetch(`/api/notifications/by-role?role=${role}&userId=${userId}`, {
-      headers: { 'Authorization': 'Bearer ' + token }
-    });
-    const data = await res.json();
-    const list = document.getElementById('notifications-list');
+    async function loadNotifications() {
+      try {
+        // ✅ Use actual HOD user ID from localStorage
+      const role = localStorage.getItem('userRole');
 
-    if (!data.success || data.notifications.length === 0) {
-      list.innerHTML = "<p class='text-gray-400'>No notifications yet.</p>";
-      return;
+const res = await fetch(`/api/notifications/by-role?role=${role}&userId=${userId}`, {
+  headers: { 'Authorization': 'Bearer ' + token }
+});
+        const data = await res.json();
+        const list = document.getElementById('notifications-list');
+
+        if (!data.success || data.notifications.length === 0) {
+          list.innerHTML = "<p class='text-gray-400'>No notifications yet.</p>";
+          return;
+        }
+
+        list.innerHTML = '';
+        notificationIds = [];
+
+        data.notifications.forEach(n => {
+          notificationIds.push(n._id);
+
+          // ✅ Color code by type
+          const borderColor =
+            n.type === 'approved' ? 'border-success' :
+            n.type === 'rejected' ? 'border-red-500' :
+            n.type === 'signup'   ? 'border-secondary' :
+            n.type === 'assigned' ? 'border-warning' :
+            'border-gray-300';
+
+          const icon =
+            n.type === 'approved' ? '✅' :
+            n.type === 'rejected' ? '❌' :
+            n.type === 'signup'   ? '👤' :
+            n.type === 'assigned' ? '📂' : '🔔';
+
+          // ✅ Unread notifications have a slightly highlighted background
+          const bgColor = n.read ? 'bg-white' : 'bg-green-50';
+
+          list.innerHTML += `
+            <div class="rounded-lg shadow-sm p-4 ${bgColor} border-l-4 ${borderColor} border border-gray-100">
+              <p class="text-gray-700 font-medium">${icon} ${n.message}</p>
+              <small class="text-gray-400">${new Date(n.createdAt).toLocaleString()}</small>
+              ${!n.read ? '<span class="ml-2 text-xs text-teal-600 font-semibold">● New</span>' : ''}
+            </div>`;
+        });
+      } catch (err) {
+        console.error('Error loading notifications:', err);
+        document.getElementById('notifications-list').innerHTML =
+          "<p class='text-red-500'>Error loading notifications.</p>";
+      }
     }
-
-    // List ko pehle khali karein taake duplicates na banen
-    list.innerHTML = '';
-    notificationIds = [];
-
-    data.notifications.forEach(n => {
-      notificationIds.push(n._id);
-
-      const borderColor =
-        n.type === 'approved' ? 'border-green-500' :
-        n.type === 'rejected' ? 'border-red-500' :
-        n.type === 'signup'   ? 'border-blue-500' :
-        n.type === 'assigned' ? 'border-yellow-500' : 'border-gray-300';
-
-      const icon =
-        n.type === 'approved' ? '✅' :
-        n.type === 'rejected' ? '❌' :
-        n.type === 'signup'   ? '👤' :
-        n.type === 'assigned' ? '📂' : '🔔';
-
-      const bgColor = n.read ? 'bg-white' : 'bg-green-50';
-
-      // Yahan ab sahi tarah se click event apply ho raha hai
-      list.innerHTML += `
-        <div onclick="markAsRead('${n._id}')" 
-             class="cursor-pointer rounded-lg shadow-sm p-4 ${bgColor} border-l-4 ${borderColor} border border-gray-100 hover:shadow-md transition">
-          <p class="text-gray-700 font-medium">${icon} ${n.message}</p>
-          <small class="text-gray-400">${new Date(n.createdAt).toLocaleString()}</small>
-          ${!n.read ? '<span class="ml-2 text-xs text-teal-600 font-semibold">● New</span>' : ''}
-        </div>`;
-    });
-  } catch (err) {
-    console.error('Error loading notifications:', err);
-    document.getElementById('notifications-list').innerHTML =
-      "<p class='text-red-500'>Error loading notifications.</p>";
-  }
-}
 
     // ✅ Mark all notifications as read
     async function markAllRead() {
@@ -302,37 +184,6 @@
         console.error('Error marking notifications as read:', err);
       }
     }
-
-    async function markAsRead(id) {
-  try {
-    const res = await fetch(`/api/notifications/${id}/read`, {
-      method: 'PUT',
-      headers: { 'Authorization': 'Bearer ' + token }
-    });
-    const data = await res.json();
-    if (data.success) {
-      // Notification update hone ke baad list ko dobara load karein
-      loadNotifications();
-    }
-  } catch (err) {
-    console.error('Error marking as read:', err);
-  }
-}
-
-    // ── navbar init ──
-    const savedPic = localStorage.getItem('profilePic') || 'images/profile.jpeg';
-    document.getElementById('navAvatar').src  = savedPic;
-    document.getElementById('dropAvatar').src = savedPic;
-    document.getElementById('dropName').textContent  = localStorage.getItem('userName')  || '—';
-    document.getElementById('dropEmail').textContent = localStorage.getItem('userEmail') || '—';
-
-    function toggleDropdown() { document.getElementById('avatarDropdown').classList.toggle('hidden'); }
-    document.addEventListener('click', e => {
-      const btn = document.querySelector('[onclick="toggleDropdown()"]');
-      const dd  = document.getElementById('avatarDropdown');
-      if (btn && !btn.contains(e.target) && !dd.contains(e.target)) dd.classList.add('hidden');
-    });
-    function doSignOut() { localStorage.clear(); window.location.href = 'login.html'; }
 
     loadNotifications();
 

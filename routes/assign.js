@@ -7,10 +7,10 @@ import Notification from "../models/Notification.js";
 import File from "../models/File.js";
 import User from "../models/user.js";
 import { protect, hodOnly } from "../middleware/auth.js";
-import { getNextId } from "../utils/getNextId.js";
 
 const router = express.Router();
 
+// ✅ Multer — save file temporarily on server first, then upload to Drive
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, "uploads/"),
   filename: (req, file, cb) => cb(null, Date.now() + "-" + file.originalname)
@@ -18,68 +18,54 @@ const storage = multer.diskStorage({
 
 const upload = multer({
   storage,
-  limits: { fileSize: 10 * 1024 * 1024 },
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
   fileFilter: (req, file, cb) => {
     const allowed = [".pdf", ".doc", ".docx"];
     const ext = file.originalname.slice(file.originalname.lastIndexOf(".")).toLowerCase();
-    if (allowed.includes(ext)) cb(null, true);
-    else cb(new Error("Only PDF, DOC, and DOCX files are allowed"));
+    if (allowed.includes(ext)) {
+      cb(null, true);
+    } else {
+      cb(new Error("Only PDF, DOC, and DOCX files are allowed"));
+    }
   }
 });
 
+// ✅ Google Drive auth setup using Service Account
 const getDriveClient = () => {
-  // ── DEBUG: log key loading ──
-  const rawKey = process.env.GOOGLE_PRIVATE_KEY;
-  console.log("=== DRIVE DEBUG ===");
-  console.log("EMAIL:", process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL);
-  console.log("FOLDER_ID:", process.env.GOOGLE_DRIVE_FOLDER_ID);
-  console.log("KEY defined:", !!rawKey);
-  console.log("KEY length (raw):", rawKey?.length);
-
-  if (!rawKey) throw new Error("GOOGLE_PRIVATE_KEY is missing from .env");
-
-  // Handle both cases:
-  // 1. Key has literal \n strings (needs replace)
-  // 2. Key already has real newlines (replace is harmless)
-  const privateKey = rawKey.replace(/\\n/g, "\n");
-  console.log("KEY length (processed):", privateKey.length);
-  console.log("KEY starts with:", privateKey.substring(0, 40));
-  console.log("KEY ends with:", privateKey.substring(privateKey.length - 40));
-  console.log("===================");
-
   const auth = new google.auth.GoogleAuth({
     credentials: {
       client_email: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
-      private_key: privateKey
+      private_key: process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, "\n") // ✅ Fix newlines in .env
     },
     scopes: ["https://www.googleapis.com/auth/drive"]
   });
+
   return google.drive({ version: "v3", auth });
 };
 
+// ✅ Upload file to Google Drive and return the file link
 const uploadToDrive = async (filePath, fileName, mimeType) => {
   const drive = getDriveClient();
-
-  console.log("Uploading to Drive:", fileName, "| mimeType:", mimeType);
-  console.log("Local file exists:", fs.existsSync(filePath), "| path:", filePath);
 
   const response = await drive.files.create({
     requestBody: {
       name: fileName,
-      parents: [process.env.GOOGLE_DRIVE_FOLDER_ID]
+      parents: [process.env.GOOGLE_DRIVE_FOLDER_ID] // ✅ Upload into your E-Route folder
     },
     media: {
-      mimeType,
-      body: fs.createReadStream(filePath)
+      mimeType: mimeType,
+      body: fs.createReadStream(filePath) // ✅ Read file from local uploads/ folder
     },
-    fields: "id, webViewLink"
+    fields: "id, webViewLink" // ✅ Get back the file ID and shareable link
   });
 
-  console.log("Drive upload success! File ID:", response.data.id);
-
+  // ✅ Make file publicly viewable so teachers can open it
   await drive.permissions.create({
     fileId: response.data.id,
-    requestBody: { role: "reader", type: "anyone" }
+    requestBody: {
+      role: "reader",
+      type: "anyone"
+    }
   });
 
   return {
@@ -89,7 +75,7 @@ const uploadToDrive = async (filePath, fileName, mimeType) => {
 };
 
 // ─────────────────────────────────────────────
-// HOD: Assign file to a teacher
+// ✅ HOD: Assign file to a teacher
 // POST /api/assign/upload
 // ─────────────────────────────────────────────
 router.post("/upload", protect, hodOnly, upload.single("file"), async (req, res) => {
@@ -104,9 +90,10 @@ router.post("/upload", protect, hodOnly, upload.single("file"), async (req, res)
       return res.status(400).json({ success: false, error: "Department and teacher are required" });
     }
 
+    // ✅ Find teacher by ID and department
     const teacherUser = await User.findOne({
       _id: teacherId,
-      department,
+      department: department,
       role: { $in: ["Teacher", "teacher"] }
     });
 
@@ -114,61 +101,52 @@ router.post("/upload", protect, hodOnly, upload.single("file"), async (req, res)
       return res.status(404).json({ success: false, error: "Teacher not found in this department" });
     }
 
-    // Upload to Google Drive
+    // ✅ Upload file to Google Drive
     let driveFileId = null;
-    let driveLink   = null;
+    let driveLink = null;
 
     try {
-      const driveResult = await uploadToDrive(req.file.path, req.file.originalname, req.file.mimetype);
+      const driveResult = await uploadToDrive(
+        req.file.path,           // local file path e.g. uploads/1234567-file.pdf
+        req.file.originalname,   // original filename
+        req.file.mimetype        // e.g. application/pdf
+      );
       driveFileId = driveResult.driveFileId;
-      driveLink   = driveResult.driveLink;
-      // Only delete local file after successful Drive upload
-      if (fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
-      console.log("✅ Drive upload complete, local file deleted");
+      driveLink = driveResult.driveLink;
+
+      // ✅ Delete local file after successful Drive upload (saves server space)
+      fs.unlinkSync(req.file.path);
     } catch (driveError) {
-      // Log the FULL error so we can see exactly what went wrong
-      console.error("❌ Google Drive upload FAILED");
-      console.error("Error name:", driveError.name);
-      console.error("Error message:", driveError.message);
-      console.error("Error code:", driveError.code);
-      console.error("Error status:", driveError.status);
-      if (driveError.errors) console.error("Error details:", JSON.stringify(driveError.errors, null, 2));
-      // Fall back to local storage
+      console.error("Google Drive upload failed:", driveError.message);
+      // ✅ If Drive fails, we still save with local URL as fallback
       driveLink = `/uploads/${req.file.filename}`;
-      console.log("⚠️  Falling back to local storage:", driveLink);
     }
 
-    // Get next sequential file ID
-    const fileSeqId = await getNextId("file");
-
+    // ✅ Save file assignment in MongoDB
     const newAssignment = new File({
-      fileSeqId,
-      fileName:   req.file.originalname,
-      fileId:     driveFileId || req.file.filename,
+      fileName: req.file.originalname,
+      fileId: driveFileId || req.file.filename,
       department,
-      teacher:    teacherUser._id,
+      teacher: teacherUser._id,
       notes,
       assignedBy: req.user.userId,
-      fileUrl:    driveLink
+      fileUrl: driveLink // ✅ Store Drive link instead of local path
     });
 
     await newAssignment.save();
 
+    // ✅ Notify teacher
     await Notification.create({
-      message:       `New file assigned to you: ${req.file.originalname}`,
-      type:          "assigned",
+      message: `New file assigned to you: ${req.file.originalname}`,
+      type: "assigned",
       recipientRole: "Teacher",
-      recipientId:   teacherUser._id.toString()
+      recipientId: teacherUser._id.toString()
     });
 
     res.json({
-      success:   true,
-      message:   driveFileId
-        ? "File uploaded to Google Drive & assigned successfully!"
-        : "File assigned (saved locally — Drive upload failed, check server logs)",
-      fileSeqId,
-      driveLink,
-      usedDrive: !!driveFileId
+      success: true,
+      message: "File uploaded to Google Drive & assigned successfully!",
+      driveLink
     });
 
   } catch (err) {
