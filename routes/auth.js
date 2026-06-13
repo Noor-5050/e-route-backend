@@ -39,12 +39,19 @@ router.post("/register", async (req, res) => {
 
     await user.save();
 
-    await Notification.create({
-      message: `New teacher signed up: ${name} (${department})`,
-      type: "signup",
-      recipientRole: "HOD",
-      recipientId: "broadcast"
+    const hodUser = await User.findOne({
+      department: { $regex: new RegExp("^" + department + "$", "i") },
+      role: "HOD"
     });
+
+    if (hodUser) {
+      await Notification.create({
+        message: `New teacher signed up: ${name} (${department})`,
+        type: "signup",
+        recipientRole: "HOD",
+        recipientId: hodUser._id.toString()
+      });
+    }
 
     res.json({
       success: true,

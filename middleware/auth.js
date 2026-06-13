@@ -1,42 +1,39 @@
+// middleware/auth.js
 import jwt from "jsonwebtoken";
 
 const protect = (req, res, next) => {
   try {
     const token = req.headers.authorization?.split(" ")[1];
-
     if (!token) {
-      return res.status(401).json({
-        success: false,
-        message: "Access denied. No token provided."
-      });
+      return res.status(401).json({ success: false, message: "Access denied. No token provided." });
     }
-
-    if (!process.env.JWT_SECRET) {
-      throw new Error("JWT_SECRET missing in environment variables");
-    }
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET || "super-secret-key-2026-change-this"
+    );
     req.user = decoded;
     next();
-
   } catch (err) {
-    return res.status(401).json({
-      success: false,
-      message: "Invalid or expired token."
-    });
+    return res.status(401).json({ success: false, message: "Invalid or expired token." });
   }
 };
 
-// Only allows HOD role
+// ✅ Allows BOTH HOD and Admin roles
 const hodOnly = (req, res, next) => {
-  if (!req.user || req.user.role?.toLowerCase() !== "hod") {
-    return res.status(403).json({
-      success: false,
-      message: "Access denied. HODs only."
-    });
+  const role = req.user?.role?.toLowerCase();
+  if (!req.user || (role !== "hod" && role !== "admin")) {
+    return res.status(403).json({ success: false, message: "Access denied. HODs and Admins only." });
   }
   next();
 };
 
-export { protect, hodOnly };
+// ✅ Allows Admin role only
+const adminOnly = (req, res, next) => {
+  const role = req.user?.role?.toLowerCase();
+  if (!req.user || role !== "admin") {
+    return res.status(403).json({ success: false, message: "Access denied. Admins only." });
+  }
+  next();
+};
+
+export { protect, hodOnly, adminOnly };

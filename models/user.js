@@ -33,10 +33,11 @@ const userSchema = new mongoose.Schema(
     },
 
     role: {
-  type: String,
-  enum: ['Admin', 'HOD', 'Teacher'],  // add Admin
-  default: 'Teacher',
-  message: 'Role must be either "HOD" or "Teacher"',
+      type: String,
+      enum: {
+        values: ["Admin", "HOD", "Teacher"],
+        message: 'Role must be "Admin", "HOD" or "Teacher"'
+      },
       required: [true, "Role is required"]
     },
 
@@ -45,6 +46,15 @@ const userSchema = new mongoose.Schema(
       required: [true, "Department is required"],
       trim: true
     },
+// department field ke baad add karo:
+departmentCode: {
+  type: String,
+  default: null
+},
+departmentLocation: {
+  type: String,
+  default: null
+},
 
     phone: {
       type: String,

@@ -38,14 +38,16 @@ app.use(cors({
 app.use("/uploads", express.static("uploads"));
 app.use(express.static(path.join(__dirname, "frontend")));
 
-// MongoDB
-mongoose.connect(process.env.MONGO_URI || "mongodb://localhost:27017/eroute", {
+// MongoDB Connection
+// MongoDB Connection
+mongoose.connect(process.env.MONGO_URI, {
   serverSelectionTimeoutMS: 30000,
   socketTimeoutMS: 45000,
 })
-  .then(() => console.log("✅ MongoDB connected"))
-  .catch((err) => console.error("❌ DB error:", err));
+  .then(() => console.log("✅ MongoDB connected via .env"))
+  .catch((err) => console.error("❌ DB connection error:", err));
 
+  
 // Routes
 app.use("/api/auth",          authRoutes);
 app.use("/api/files",         filesRoutes);

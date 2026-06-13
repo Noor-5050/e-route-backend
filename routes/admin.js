@@ -30,7 +30,7 @@ router.get("/all-users", async (req, res) => {
 // ─────────────────────────────────────────────
 router.post("/create-hod", async (req, res) => {
   try {
-    const { name, email, password, department } = req.body;
+    const { name, email, password, department, departmentCode, departmentLocation } = req.body;
 
     if (!name || !email || !password || !department) {
       return res.status(400).json({ success: false, error: "All fields are required." });
@@ -42,7 +42,7 @@ router.post("/create-hod", async (req, res) => {
     }
 
     const hashed = await bcrypt.hash(password, 10);
-    const user   = new User({ name, email, password: hashed, role: "HOD", department, isActive: true });
+    const user   = new User({ name, email, password: hashed, role: "HOD", department, departmentCode: departmentCode || '', departmentLocation: departmentLocation || '', isActive: true });
     await user.save();
 
     await Notification.create({
@@ -58,6 +58,63 @@ router.post("/create-hod", async (req, res) => {
     res.status(500).json({ success: false, error: "Server error." });
   }
 });
+
+// ─────────────────────────────────────────────
+// POST create Teacher account (By Admin/HOD)
+// POST /api/admin/create-teacher
+// ─────────────────────────────────────────────
+router.post("/create-teacher", async (req, res) => {
+  try {
+    const { name, email, password, department } = req.body;
+
+    // Validation
+    if (!name || !email || !password || !department) {
+      return res.status(400).json({ success: false, message: "All fields are required." });
+    }
+
+    // Check duplicate email
+    const exists = await User.findOne({ email });
+    if (exists) {
+      return res.status(400).json({ success: false, message: "An account with this email already exists." });
+    }
+
+    // Passwords hash karna aur sequential user ID lena
+    const hashed = await bcrypt.hash(password, 10);
+    
+    // Agar getNextId import kiya hua hai to theek, nahi to direct unique sequential counter setup
+    let seqId = Date.now(); // Fallback sequential ya random fallback agar custom utility run na ho
+    try {
+      const { getNextId } = await import("../utils/getNextId.js");
+      seqId = await getNextId("user");
+    } catch(e) {}
+
+    const user = new User({ 
+      userId: seqId,
+      name, 
+      email, 
+      password: hashed, 
+      role: "Teacher", // Specifying role automatically
+      department, 
+      isActive: true 
+    });
+    
+    await user.save();
+
+    // Notification generate karna
+    await Notification.create({
+      message:       `🆕 New Teacher account created by Admin: ${name} (${department})`,
+      type:          "signup",
+      recipientRole: "HOD",
+      recipientId:   req.user.userId.toString()
+    });
+
+    res.json({ success: true, message: `Teacher profile for ${name} registered successfully.` });
+  } catch (err) {
+    console.error("Create Teacher error:", err);
+    res.status(500).json({ success: false, message: "Server error while creating teacher." });
+  }
+});
+
 
 // ─────────────────────────────────────────────
 // DELETE user by ID (HOD or Teacher)
@@ -207,6 +264,19 @@ router.post("/deleteUser", async (req, res) => {
     res.json({ message: `User '${user.name}' deleted successfully.` });
   } catch (err) {
     res.status(500).json({ message: "Error deleting user." });
+  }
+});
+
+// GET /api/admin/all-files — Admin dashboard: sab HODs ki sab files
+router.get("/all-files", async (req, res) => {
+  try {
+    const files = await File.find()
+      .populate("teacher", "name email department")
+      .populate("assignedBy", "name")
+      .sort({ createdAt: -1 });
+    res.json({ success: true, files });
+  } catch (err) {
+    res.status(500).json({ success: false, message: "Error." });
   }
 });
 

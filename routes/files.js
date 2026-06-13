@@ -154,7 +154,10 @@ router.get("/assigned", protect, async (req, res) => {
 // ─────────────────────────────────────────────
 router.get("/", protect, hodOnly, async (req, res) => {
   try {
-    const files = await File.find()
+    console.log("HOD _id from token:", req.user.userId);
+    const anyFile = await File.findOne();
+    console.log("DB file assignedBy field:", anyFile?.assignedBy, typeof anyFile?.assignedBy);
+    const files = await File.find({ assignedBy: req.user.userId })
       .populate("teacher",    "name email department")
       .populate("assignedBy", "name")
       .sort({ createdAt: -1 });

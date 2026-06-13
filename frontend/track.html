@@ -5,16 +5,140 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Track Files - E-Route</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+  /* ── E-ROUTE FOREST GREEN THEME ── */
+  :root {
+    --gn-darkest:#0a1f10;--gn-dark:#0f2d1a;--gn-mid:#1a3a24;--gn-card:#1e4028;
+    --gn-hover:#254d30;--gn-border:#2a5535;--gold:#c9a84c;--gold-lt:#e2c97a;
+    --gold-dim:#9e7d35;--cream:#f5f0e8;--cream-dk:#ede6d6;--cream-dkr:#ddd4be;
+    --txt-w:#f0ece2;--txt-m:#a8c4ab;
+  }
+  body{font-family:'Inter',sans-serif!important;background:var(--cream)!important;color:#1a2e1d!important;}
+  /* NAVBAR */
+  header{background:var(--gn-dark)!important;border-bottom:1px solid var(--gn-border)!important;}
+  header .text-base.font-bold,header .text-gray-800.font-bold{color:var(--gold)!important;font-family:'Playfair Display',serif!important;}
+  header .text-gray-400{color:var(--txt-m)!important;}
+  header img.rounded-full{border-color:var(--gold-dim)!important;}
+  header .bg-teal-50{background:rgba(201,168,76,.15)!important;}
+  header .text-teal-700{color:var(--gold)!important;}
+  header .border-teal-200{border-color:rgba(201,168,76,.35)!important;}
+  /* DROPDOWN */
+  #avatarDropdown{background:#fff!important;border:1px solid var(--cream-dk)!important;box-shadow:0 8px 32px rgba(0,0,0,.18)!important;border-radius:12px!important;}
+  #avatarDropdown .bg-gradient-to-r{background:var(--gn-mid)!important;}
+  #avatarDropdown .text-white.font-bold{color:var(--txt-w)!important;}
+  #avatarDropdown .text-teal-100{color:var(--txt-m)!important;}
+  /* SIDEBAR */
+  aside{background:var(--gn-dark)!important;border-right:1px solid var(--gn-border)!important;}
+  aside a,aside button{color:var(--txt-m)!important;}
+  aside a:hover,aside button:hover{background:var(--gn-hover)!important;color:var(--gold-lt)!important;}
+  aside a.text-teal-600,aside .bg-teal-50.font-semibold{background:var(--gn-hover)!important;color:var(--gold)!important;border-left:3px solid var(--gold)!important;}
+  aside .border-gray-100{border-color:var(--gn-border)!important;}
+  aside .hover\:bg-red-50:hover{background:rgba(192,57,43,.15)!important;color:#ff6b6b!important;}
+  /* ANNOUNCE BAR */
+  .bg-teal-600{background:var(--gn-mid)!important;}
+  .bg-teal-600 .bg-white{background:rgba(201,168,76,.18)!important;}
+  .bg-teal-600 .text-teal-700{color:var(--gold)!important;}
+  /* MAIN BG */
+  main.bg-gray-100,.bg-gray-100{background:var(--cream)!important;}
+  /* HERO */
+  .rounded-xl.text-white[style*="linear-gradient"]{background:linear-gradient(135deg,rgba(10,31,16,.94) 0%,rgba(26,58,36,.82) 55%,rgba(30,64,40,.65) 100%),url('https://images.unsplash.com/photo-1562774053-701939374585?w=1200&q=80')!important;background-size:cover!important;background-position:center!important;border:1px solid var(--gn-border)!important;}
+  .rounded-xl.text-white[style*="linear-gradient"] .text-sm.font-light,.rounded-xl.text-white[style*="linear-gradient"] .text-sm.opacity-75{color:var(--gold)!important;opacity:1!important;}
+  .rounded-xl.text-white[style*="linear-gradient"] h2{font-family:'Playfair Display',serif!important;}
+  .rounded-xl.text-white[style*="linear-gradient"] .opacity-60{color:var(--txt-m)!important;opacity:1!important;}
+  .rounded-xl.text-white[style*="linear-gradient"] button.bg-white,
+  .rounded-xl.text-white[style*="linear-gradient"] a.bg-white{background:var(--gold)!important;color:var(--gn-darkest)!important;border:none!important;font-weight:700!important;}
+  /* STAT CARDS */
+  .bg-white.rounded-xl.border.border-gray-100.shadow-sm.p-5{background:var(--gn-card)!important;border-color:var(--gn-border)!important;box-shadow:0 4px 24px rgba(0,0,0,.35)!important;}
+  .bg-white.rounded-xl.border.border-gray-100.shadow-sm.p-5 .text-3xl{color:var(--txt-w)!important;}
+  .bg-white.rounded-xl.border.border-gray-100.shadow-sm.p-5 .text-xs{color:var(--txt-m)!important;}
+  /* COLOR OVERRIDES */
+  .text-teal-600{color:var(--gold)!important;}
+  .text-teal-800{color:var(--gn-mid)!important;}
+  .text-amber-500{color:#d4a017!important;}
+  .text-green-600{color:#4ade80!important;}
+  .text-red-500{color:#f87171!important;}
+  .text-indigo-500{color:#a78bfa!important;}
+  /* SECTION WHITE CARDS */
+  .bg-white.rounded-xl.border.border-gray-100.shadow-sm:not(.p-5){background:#fff!important;border-color:var(--cream-dk)!important;}
+  /* SECTION HEADERS inside white cards */
+  .bg-white .flex.items-center.justify-between.px-6.py-4.border-b{background:var(--gn-card)!important;border-color:var(--gn-border)!important;}
+  .bg-white .flex.items-center.justify-between.px-6.py-4.border-b *{color:var(--txt-w)!important;}
+  .bg-white .flex.items-center.justify-between.px-6.py-4.border-b .text-gray-400{color:var(--txt-m)!important;}
+  /* BUTTONS */
+  .bg-teal-600.text-white:not(.bg-teal-600 .bg-white){background:var(--gold)!important;color:var(--gn-darkest)!important;font-weight:700!important;}
+  .hover\:bg-teal-700:hover{background:var(--gold-lt)!important;}
+  /* INPUT */
+  input,textarea,select{border-color:var(--cream-dkr)!important;background:#faf7f2!important;color:#1a2e1d!important;}
+  input:focus,textarea:focus,select:focus{border-color:var(--gn-mid)!important;box-shadow:0 0 0 2px rgba(26,58,36,.14)!important;outline:none!important;}
+  /* USER ROWS */
+  .flex.items-center.justify-between.p-4.rounded-xl.border{border-color:var(--cream-dk)!important;}
+  .flex.items-center.justify-between.p-4.rounded-xl.border:hover{background:#f8f4ec!important;}
+  .w-10.h-10.rounded-full.bg-indigo-100{background:rgba(167,139,250,.18)!important;}
+  .w-10.h-10.rounded-full.bg-amber-100{background:rgba(201,168,76,.18)!important;}
+  .text-indigo-600{color:#a78bfa!important;}
+  .text-amber-600{color:var(--gold)!important;}
+  /* BADGES */
+  .bg-green-50.text-green-700{background:rgba(74,222,128,.12)!important;color:#166534!important;}
+  .bg-red-50.text-red-600{background:rgba(248,113,113,.1)!important;color:#991b1b!important;}
+  /* TABLE */
+  .grid.grid-cols-6.text-xs.font-semibold.text-gray-400{color:#6b9470!important;border-color:var(--cream-dk)!important;}
+  .border-b.border-gray-50{border-color:#f0ece2!important;}
+  .hover\:bg-gray-50:hover{background:#faf7f2!important;}
+  .w-8.h-8.bg-teal-50{background:rgba(26,58,36,.1)!important;}
+  /* DEPT CHIPS */
+  .bg-gray-50{background:#f5f0e8!important;}
+  /* MODAL */
+  .bg-gradient-to-r.from-teal-700.to-teal-500{background:var(--gn-mid)!important;}
+  .bg-gradient-to-r.from-teal-700.to-teal-500 .text-teal-100{color:var(--txt-m)!important;}
+  .bg-gradient-to-r.from-teal-700.to-teal-500 .text-teal-200{color:var(--gold)!important;}
+  /* PROFILE NAV */
+  nav a.bg-teal-50,.bg-teal-50.border-l-4.border-teal-500{background:rgba(26,58,36,.08)!important;border-left-color:var(--gn-mid)!important;color:var(--gn-mid)!important;}
+  .text-teal-700.font-semibold{color:var(--gn-mid)!important;}
+  .border-teal-500{border-color:var(--gn-mid)!important;}
+  .text-teal-600.uppercase.tracking-widest{color:var(--gn-mid)!important;}
+  .bg-teal-50.text-teal-700.border.border-teal-100{background:rgba(26,58,36,.08)!important;color:var(--gn-mid)!important;border-color:rgba(26,58,36,.2)!important;}
+  /* SEARCH */
+  .bg-gray-100.border.border-gray-200.rounded-full,.bg-gray-50.border.border-gray-200{background:rgba(255,255,255,.6)!important;border-color:var(--cream-dk)!important;}
+  /* FILE SEARCH DROPDOWN */
+  #fileDropdown{background:#fff!important;border-color:var(--cream-dk)!important;}
+  /* PAGINATION */
+  .bg-gray-50.flex.items-center.justify-between.border-t{background:#f5f0e8!important;border-color:var(--cream-dk)!important;}
+  /* NOTIFICATIONS */
+  .bg-green-50:not(.text-green-700){background:#f0faf2!important;}
+  /* DELETE PAGE WARNING */
+  .bg-red-50.border.border-red-100{background:rgba(192,57,43,.05)!important;border-color:rgba(192,57,43,.2)!important;}
+  .bg-red-500{background:#c0392b!important;}
+  .hover\:bg-red-600:hover{background:#a93226!important;}
+  /* LOGIN */
+  .bg-white.rounded.shadow-2xl{background:var(--gn-dark)!important;border:1px solid var(--gn-border)!important;}
+  .bg-white.rounded.shadow-2xl h2{color:var(--txt-w)!important;font-family:'Playfair Display',serif!important;}
+  .bg-white.rounded.shadow-2xl p,.bg-white.rounded.shadow-2xl label{color:var(--txt-m)!important;}
+  .bg-\[\#eef2f7\]{background:rgba(255,255,255,.07)!important;border-color:var(--gn-border)!important;}
+  .focus-within\:border-green-500:focus-within{border-color:var(--gold)!important;}
+  .focus-within\:bg-green-50:focus-within{background:rgba(201,168,76,.06)!important;}
+  .bg-\[\#eef2f7\] input{color:var(--txt-w)!important;background:transparent!important;}
+  .bg-\[\#eef2f7\] .material-icons{color:var(--txt-m)!important;}
+  .bg-green-600{background:var(--gold)!important;color:var(--gn-darkest)!important;}
+  .hover\:bg-green-700:hover{background:var(--gold-lt)!important;}
+  .text-green-600{color:var(--gold)!important;}
+  .accent-green-600{accent-color:var(--gold)!important;}
+  /* ERROR MSG */
+  #errorMsg,.bg-red-50.border.border-red-200{background:rgba(192,57,43,.08)!important;border-color:rgba(192,57,43,.25)!important;}
+  /* SCROLLBAR */
+  ::-webkit-scrollbar{width:6px;height:6px;}
+  ::-webkit-scrollbar-track{background:var(--cream-dk);}
+  ::-webkit-scrollbar-thumb{background:var(--gn-border);border-radius:4px;}
+  ::-webkit-scrollbar-thumb:hover{background:var(--gn-mid);}
+  </style>
 </head>
 <body class="font-sans text-gray-800 bg-gray-100">
 
   <script>if (!localStorage.getItem('token')) window.location.href = 'login.html';</script>
 
-  <!-- ═══════════════════════════════════════
-       TOP NAVBAR (same as HOD dashboard)
-  ═══════════════════════════════════════ -->
   <header class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 h-14 flex items-center px-6 justify-between shadow-sm">
-    <!-- Left: Logo + Title -->
     <div class="flex items-center gap-3">
       <img src="images/logo.png" alt="E-Route Logo" class="w-8 h-8 rounded">
       <div>
@@ -23,7 +147,6 @@
       </div>
     </div>
 
-    <!-- Right: Avatar with dropdown -->
     <div class="flex items-center gap-4">
       <div class="relative">
         <button onclick="toggleDropdown()" class="focus:outline-none">
@@ -58,63 +181,37 @@
     </div>
   </header>
 
-  <!-- ═══════════════════════════════════════
-       PAGE LAYOUT (below fixed navbar)
-  ═══════════════════════════════════════ -->
   <div class="flex h-screen pt-14 overflow-hidden">
-
-    <!-- ═══════════════════════════════════
-         SIDEBAR — collapsed (icons only), expands on hover
-    ═══════════════════════════════════ -->
     <aside class="group w-14 hover:w-56 bg-white border-r border-gray-200 flex flex-col py-4 flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out">
       <nav class="space-y-0.5 px-2">
-
         <a href="hod-dashboard.html"
           class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
           <span class="text-lg w-6 text-center flex-shrink-0">🏠</span>
           <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Dashboard</span>
         </a>
-
         <a href="track.html"
           class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-teal-600 bg-teal-50 font-semibold text-sm whitespace-nowrap">
           <span class="text-lg w-6 text-center flex-shrink-0">📈</span>
           <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Track Files</span>
         </a>
-
-        <a href="admin.html"
-          class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
-          <span class="text-lg w-6 text-center flex-shrink-0">⚙️</span>
-          <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Admin Controls</span>
-        </a>
-
         <a href="notifications.html"
           class="flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-teal-600 text-sm transition-colors whitespace-nowrap">
           <span class="text-lg w-6 text-center flex-shrink-0">🔔</span>
           <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Notifications</span>
         </a>
-
         <div class="border-t border-gray-100 my-3"></div>
-
         <button onclick="doSignOut()"
           class="w-full flex items-center gap-3 px-2 py-2.5 rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-500 text-sm transition-colors whitespace-nowrap">
           <span class="text-lg w-6 text-center flex-shrink-0">🚪</span>
           <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200">Sign Out</span>
         </button>
-
       </nav>
     </aside>
 
-    <!-- ═══════════════════════════════════
-         MAIN SCROLLABLE CONTENT
-    ═══════════════════════════════════ -->
     <main class="flex-1 overflow-y-auto bg-gray-100">
-
       <div class="p-6 space-y-5">
-
-        <!-- Green Gradient Banner (same style as HOD dashboard) -->
         <div class="relative overflow-hidden rounded-xl text-white flex justify-between items-center px-8 py-7"
           style="background: linear-gradient(135deg, #064e3b 0%, #065f46 40%, #059669 100%);">
-          <!-- Decorative background shapes -->
           <div class="absolute right-52 top-0 w-56 h-56 rounded-full bg-white/5 pointer-events-none"></div>
           <div class="absolute right-24 -bottom-12 w-40 h-40 rounded-full bg-white/5 pointer-events-none"></div>
           <div class="absolute right-80 bottom-0 w-24 h-24 rounded-full bg-white/5 pointer-events-none"></div>
@@ -125,89 +222,75 @@
             <p class="text-xs opacity-60 mt-1">Monitor all file assignments across departments</p>
             <div class="flex gap-3 mt-4">
               <button onclick="exportCSV()"
-                class="bg-white text-teal-800 px-5 py-2 rounded-lg font-semibold hover:bg-gray-50 transition text-sm shadow">
+                class="bg-[#1a3a24] hover:bg-[#254d30] border border-[#2a5535] text-white px-5 py-2 rounded-lg font-semibold transition text-sm">
                 Export CSV
               </button>
-              <a href="assign.html"
-                class="bg-white/20 hover:bg-white/30 border border-white/30 text-white px-5 py-2 rounded-lg font-semibold transition text-sm">
-                + New Assignment
-              </a>
+              <button onclick="openReportsModal()" 
+                class="bg-white/20 hover:bg-white/30 border border-white/30 text-white px-5 py-2 rounded-lg font-semibold transition text-sm cursor-pointer">
+                Generate Reports
+              </button>
             </div>
           </div>
-
           <div class="relative z-10 text-[80px] opacity-20 select-none pr-4">📈</div>
         </div>
 
-        <!-- Stats Row (matching HOD dashboard card style) -->
         <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
-
           <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex flex-col items-center justify-center">
             <div id="stat-total" class="text-3xl font-bold text-teal-600 mb-1">0</div>
             <div class="text-xs text-gray-400 font-medium uppercase tracking-wide">Total</div>
           </div>
-
           <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex flex-col items-center justify-center">
             <div id="stat-pending" class="text-3xl font-bold text-amber-500 mb-1">0</div>
             <div class="text-xs text-gray-400 font-medium uppercase tracking-wide">Pending</div>
           </div>
-
           <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex flex-col items-center justify-center">
             <div id="stat-approved" class="text-3xl font-bold text-green-600 mb-1">0</div>
             <div class="text-xs text-gray-400 font-medium uppercase tracking-wide">Approved</div>
           </div>
-
           <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex flex-col items-center justify-center">
             <div id="stat-rejected" class="text-3xl font-bold text-red-500 mb-1">0</div>
             <div class="text-xs text-gray-400 font-medium uppercase tracking-wide">Rejected</div>
           </div>
-
           <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex flex-col items-center justify-center">
             <div id="stat-revised" class="text-3xl font-bold text-teal-600 mb-1">0</div>
             <div class="text-xs text-gray-400 font-medium uppercase tracking-wide">Revised</div>
           </div>
-
         </div>
 
-        <!-- Filter Tabs + Search Bar in same row -->
         <div class="flex items-center bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-          <!-- Filter tabs on the left -->
           <button class="tab-btn px-6 py-3 font-semibold text-teal-600 border-b-2 border-teal-600 text-sm" data-filter="all">All</button>
           <button class="tab-btn px-6 py-3 font-semibold text-gray-600 hover:text-teal-600 text-sm" data-filter="pending">Pending</button>
           <button class="tab-btn px-6 py-3 font-semibold text-gray-600 hover:text-teal-600 text-sm" data-filter="approved">Approved</button>
           <button class="tab-btn px-6 py-3 font-semibold text-gray-600 hover:text-teal-600 text-sm" data-filter="rejected">Rejected</button>
           <button class="tab-btn px-6 py-3 font-semibold text-gray-600 hover:text-teal-600 text-sm" data-filter="revised">Revised</button>
         
-           <!-- Search on the right -->
           <div class="flex items-center px-4 py-3 ml-auto gap-2">
             <svg class="w-4 h-4 text-gray-400 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
             </svg>
-            <input id="searchInput" type="text" placeholder="Search files or teachers..."
-              class="outline-none text-sm text-gray-700 w-52"/>
+            <input id="searchInput" type="text" placeholder="Search files or teachers..." class="outline-none text-sm text-gray-700 w-52"/>
           </div>
         </div>
 
-        <!-- Files Table -->
         <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full">
-              <thead class="bg-gray-50">
+              <thead class="bg-[#1e4028]">
                 <tr>
-                  <th class="px-4 py-4 text-left text-xs font-semibold text-gray-600 uppercase">File Name</th>
-                  <th class="px-4 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Assigned To</th>
-                  <th class="px-4 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Department</th>
-                  <th class="px-4 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Status</th>
-                  <th class="px-4 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Date</th>
-                  <th class="px-4 py-4 text-left text-xs font-semibold text-gray-600 uppercase">View</th>
-
+                  <th class="px-4 py-4 text-left text-xs font-semibold text-[#a8c4ab] uppercase tracking-wider">File Name</th>
+                  <th class="px-4 py-4 text-left text-xs font-semibold text-[#a8c4ab] uppercase tracking-wider">Assigned To</th>
+                  <th class="px-4 py-4 text-left text-xs font-semibold text-[#a8c4ab] uppercase tracking-wider">Department</th>
+                  <th class="px-4 py-4 text-left text-xs font-semibold text-[#a8c4ab] uppercase tracking-wider">Status</th>
+                  <th class="px-4 py-4 text-left text-xs font-semibold text-[#a8c4ab] uppercase tracking-wider">Action</th>
+                  <th class="px-4 py-4 text-left text-xs font-semibold text-[#a8c4ab] uppercase tracking-wider">Delete</th>
+                  <th class="px-4 py-4 text-left text-xs font-semibold text-[#a8c4ab] uppercase tracking-wider">File Link</th>
                 </tr>
               </thead>
               <tbody id="fileTableBody" class="divide-y divide-gray-100">
-                <tr><td colspan="6" class="px-6 py-8 text-center text-gray-400">Loading files...</td></tr>
+                <tr><td colspan="7" class="px-6 py-8 text-center text-gray-400">Loading files...</td></tr>
               </tbody>
             </table>
           </div>
-          <!-- Pagination -->
           <div class="px-6 py-4 bg-gray-50 flex items-center justify-between border-t border-gray-100">
             <div id="paginationInfo" class="text-sm text-gray-600">Showing 0 files</div>
             <div class="flex gap-2">
@@ -217,56 +300,25 @@
             </div>
           </div>
         </div>
-
       </div>
     </main>
   </div>
 
-  <!-- ═══════════════════════════════════════
-       HOD REPLY MODAL — backend unchanged
-  ═══════════════════════════════════════ -->
-  <div id="replyModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-xl shadow-2xl p-8 w-full max-w-md space-y-4">
-      <h3 class="text-xl font-bold text-gray-800">Reply to Teacher</h3>
-      <p class="text-sm text-gray-500" id="replyModalSubtitle"></p>
 
-      <div id="replyMsg" class="hidden p-3 rounded-lg text-sm font-medium text-center"></div>
-
-      <!-- Revised file link -->
-      <div id="revisedFileSection" class="hidden">
-        <p class="text-xs font-semibold text-gray-500 uppercase mb-1">Teacher's Revised File</p>
-        <a id="revisedFileLink" href="#" target="_blank"
-          class="text-teal-600 text-sm hover:underline font-semibold">📄 View Revised PDF →</a>
+  <div id="levelsModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="bg-[#1a3a24] px-6 py-5">
+        <h3 class="text-white font-bold text-lg">Levels</h3>
       </div>
-
-      <!-- Version history -->
-      <div id="versionHistory" class="hidden">
-        <p class="text-xs font-semibold text-gray-500 uppercase mb-2">Version History</p>
-        <div id="versionList" class="space-y-1 max-h-32 overflow-y-auto text-xs text-gray-600"></div>
-      </div>
-
-      <div>
-        <label class="block text-sm font-semibold text-gray-600 mb-1">Your Reply *</label>
-        <textarea id="replyText" rows="3" placeholder="e.g. Please review section 3 again..."
-          class="w-full border border-gray-200 rounded-lg px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-teal-400 resize-none"></textarea>
-      </div>
-
-      <div class="flex gap-3 pt-2">
-        <button onclick="closeReplyModal()"
-          class="flex-1 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg font-semibold hover:bg-gray-200 transition">
-          Cancel
-        </button>
-        <button id="replySubmitBtn" onclick="submitReply()"
-          class="flex-1 bg-teal-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-teal-700 transition">
-          💬 Send Reply
-        </button>
+      <div id="levelsContent" class="px-6 py-5 max-h-[400px] overflow-y-auto"></div>
+      <div class="px-6 py-4 border-t flex justify-end">
+        <button onclick="closeLevelsModal()" class="px-4 py-2 bg-gray-200 rounded-lg text-sm font-bold">Close</button>
       </div>
     </div>
   </div>
+    </div>
+  </div>
 
-  <!-- ═══════════════════════════════════════
-       ALL JAVASCRIPT — UNCHANGED FROM ORIGINAL
-  ═══════════════════════════════════════ -->
   <script>
     const token    = localStorage.getItem('token');
     const savedPic = localStorage.getItem('profilePic') || 'images/profile.jpeg';
@@ -301,7 +353,7 @@
         }
       } catch (err) {
         document.getElementById('fileTableBody').innerHTML =
-          '<tr><td colspan="6" class="px-6 py-8 text-center text-red-400">Error loading files.</td></tr>';
+          '<tr><td colspan="7" class="px-6 py-8 text-center text-red-400">Error loading files.</td></tr>';
       }
     }
 
@@ -334,13 +386,13 @@
       renderTable();
     }
 
-    function renderTable() {
+function renderTable() {
       const tbody = document.getElementById('fileTableBody');
       const start = (currentPage - 1) * perPage;
       const page  = filteredFiles.slice(start, start + perPage);
 
       if (page.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-gray-400">No files found.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-8 text-center text-gray-400">No files found.</td></tr>';
         document.getElementById('paginationInfo').textContent = 'Showing 0 files';
         document.getElementById('pageInfo').textContent = '0';
         return;
@@ -360,24 +412,44 @@
           file.status === 'revised'  ? 'Revised'  :
           'Pending';
 
-        // Always show View — link to best available file
+        // 1. File Link Column ke liye updated/signed file track karein
         const bestUrl = file.signedFileUrl || file.revisedFileUrl || file.fileUrl;
-        const viewCell = `<a href="${bestUrl}" target="_blank" class="text-teal-600 hover:underline text-sm font-semibold">View</a>`;
 
+        // 2. Original File Link (Jo HOD ne assign ki thi)
+        const originalFileUrl = file.fileUrl || '#';
 
+        // 3. Extension aur Base Name nikalne ka logic
+        const originalName = file.fileName || 'file.pdf';
+        const dotIndex = originalName.lastIndexOf('.');
+        const ext = dotIndex !== -1 ? originalName.substring(dotIndex) : '.pdf';
+
+        // 4. Clean display name set karein
+        let displayFileName = originalName;
+        if (file.status === 'revised') {
+          displayFileName = `updated${ext}`;
+        }
+
+        // Length control taake layout kharab na ho
+        if (displayFileName.length > 25) {
+          displayFileName = displayFileName.substring(0, 22) + '...';
+        }
+
+        const viewCell = `<a href="${bestUrl}" target="_blank" class="text-teal-600 hover:underline text-sm font-semibold block max-w-[150px] truncate" title="Click to open updated file">${displayFileName}</a>`;
 
         tbody.innerHTML += `
           <tr class="hover:bg-gray-50 transition">
             <td class="px-4 py-4">
-              <div class="flex items-center gap-2">
-                <div class="w-8 h-8 bg-teal-50 rounded-lg flex items-center justify-center flex-shrink-0">
+              <div class="flex items-center gap-2 w-full">
+                <button onclick="openTrackingModal('${file._id}')" class="w-8 h-8 bg-teal-50 rounded-lg flex items-center justify-center flex-shrink-0 hover:bg-teal-100 transition" title="View Tracking Levels">
                   <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                       d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                   </svg>
-                </div>
-                <div>
-                  <p class="text-sm font-semibold text-gray-700">${file.fileName}</p>
+                </button>
+                <div class="text-left">
+                  <a href="${originalFileUrl}" target="_blank" class="text-sm font-semibold text-gray-700 hover:text-[#1a3a24] hover:underline block max-w-[180px] truncate" title="Click to open original HOD assigned file">
+                    ${file.fileName}
+                  </a>
                   ${file.status === 'revised' && file.versions?.length > 0 ? `<p class="text-xs text-teal-400">v${file.versions.length} revision${file.versions.length > 1 ? 's' : ''}</p>` : ''}
                 </div>
               </div>
@@ -387,7 +459,18 @@
               <span class="px-2 py-1 bg-teal-50 text-teal-700 text-xs font-semibold rounded-full">${file.department}</span>
             </td>
             <td class="px-4 py-4 text-sm font-semibold ${sc}">${sl}</td>
-            <td class="px-4 py-4 text-sm text-gray-500">${new Date(file.createdAt).toLocaleDateString()}</td>
+            <td class="px-4 py-4">
+              <button onclick="openLevelsModal('${file._id}')" 
+                class="bg-[#1a3a24] hover:bg-[#254d30] text-[#fff] border border-[#2a5535] px-4 py-1.5 rounded-lg font-bold text-xs transition leading-tight shadow-sm">
+                Track
+              </button>
+            </td>
+            <td class="px-4 py-4">
+              <button onclick="deleteFile('${file._id}', '${file.fileName.replace(/'/g, "\\'")}')" 
+                class="text-xs font-medium px-2.5 py-1 rounded-md bg-red-50 text-red-600 border border-red-100 hover:bg-red-100 hover:text-red-700 transition shadow-sm">
+                Delete
+              </button>
+            </td>
             <td class="px-4 py-4">${viewCell}</td>
           </tr>`;
       });
@@ -404,7 +487,79 @@
       if (currentPage < Math.ceil(filteredFiles.length / perPage)) { currentPage++; renderTable(); }
     }
 
-    // Filter tabs — teal active color matching dashboard
+    // --- REPORT GENERATION FUNCTION ---
+function openReportsModal() {
+  // Aaj ki date default select kar dega
+  document.getElementById('reportDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('reportsModal').classList.remove('hidden');
+}
+
+function closeReportsModal() {
+  document.getElementById('reportsModal').classList.add('hidden');
+}
+
+function generateReport()
+ {
+  console.log("Button Clicked!");
+  const date = document.getElementById('reportDate').value;
+  if (!date) {
+    alert("Please select a date first!");
+    return;
+  }
+
+  // 'allFiles' array mein se us date ki files nikalna
+  const filtered = allFiles.filter(f => f.createdAt && f.createdAt.startsWith(date));
+
+  if (filtered.length === 0) {
+    alert("No files found for this date: " + date);
+    return;
+  }
+
+  // Print ke liye naye window mein report banana
+  const win = window.open('', '_blank');
+  win.document.write(`
+   <html>
+      <head>
+        <title>Report - ${date}</title>
+        <style>
+          body { font-family: sans-serif; padding: 20px; }
+          table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+          th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+          th { background: #1a3a24; color: #fff; }
+        </style>
+      </head>
+      <body>
+        <h2 style="text-align:center;">File Report: ${date}</h2>
+        <table>
+          <tr>
+            <th>File Name</th>
+            <th>Teacher Name</th>
+            <th>Department</th>
+            <th>Status</th>
+            <th>Assigned Date/Time</th>
+          </tr>
+          ${filtered.map(f => {
+            const d = new Date(f.createdAt);
+            return `
+            <tr>
+              <td>${f.fileName}</td>
+              <td>${f.teacher?.name || 'N/A'}</td>
+              <td>${f.department || 'N/A'}</td>
+              <td>${f.status || 'Pending'}</td>
+              <td>${d.toLocaleDateString()} ${d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</td>
+            </tr>
+            `;
+          }).join('')}
+        </table>
+        <script>window.print();<\/script>
+      </body>
+    </html>
+  `);
+  win.document.close();
+  closeReportsModal();
+}
+
+
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', function () {
         document.querySelectorAll('.tab-btn').forEach(t => {
@@ -418,80 +573,6 @@
     });
 
     document.getElementById('searchInput').addEventListener('input', () => applyFilter(currentFilter));
-
-    // ✅ HOD Reply Modal — logic unchanged
-    function openReplyModal(fileId) {
-      activeReplyFileId = fileId;
-      const file = allFiles.find(f => f._id === fileId);
-      document.getElementById('replyModalSubtitle').textContent =
-        `Replying to: ${file?.teacher?.name || 'Teacher'} regarding "${file?.fileName}"`;
-      document.getElementById('replyText').value = file?.hodReply || '';
-      document.getElementById('replyMsg').classList.add('hidden');
-
-      if (file?.revisedFileUrl) {
-        document.getElementById('revisedFileSection').classList.remove('hidden');
-        document.getElementById('revisedFileLink').href = file.revisedFileUrl;
-      } else {
-        document.getElementById('revisedFileSection').classList.add('hidden');
-      }
-
-      if (file?.versions?.length > 0) {
-        document.getElementById('versionHistory').classList.remove('hidden');
-        document.getElementById('versionList').innerHTML = file.versions.map(v =>
-          `<div class="flex justify-between border-b border-gray-100 py-1">
-            <a href="${v.fileUrl}" target="_blank" class="text-teal-600 hover:underline">v${v.versionNumber} — View</a>
-            <span class="text-gray-400">${new Date(v.uploadedAt).toLocaleDateString()}</span>
-            <span class="text-gray-500 truncate max-w-[120px]">${v.comment || 'No comment'}</span>
-          </div>`
-        ).join('');
-      } else {
-        document.getElementById('versionHistory').classList.add('hidden');
-      }
-
-      document.getElementById('replyModal').classList.remove('hidden');
-    }
-
-    function closeReplyModal() {
-      document.getElementById('replyModal').classList.add('hidden');
-      activeReplyFileId = null;
-    }
-
-    async function submitReply() {
-      const reply = document.getElementById('replyText').value.trim();
-      if (!reply) { showReplyMsg('❌ Please enter a reply message.', false); return; }
-
-      const btn = document.getElementById('replySubmitBtn');
-      btn.disabled = true; btn.textContent = 'Sending...';
-
-      try {
-        const res  = await fetch(`http://localhost:5000/api/files/${activeReplyFileId}/reply`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-          body: JSON.stringify({ reply })
-        });
-        const data = await res.json();
-        if (data.success) {
-          showReplyMsg('✅ Reply sent to teacher!', true);
-          const f = allFiles.find(f => f._id === activeReplyFileId);
-          if (f) f.hodReply = reply;
-          renderTable();
-          setTimeout(closeReplyModal, 1500);
-        } else {
-          showReplyMsg('❌ ' + (data.message || 'Failed.'), false);
-        }
-      } catch (err) {
-        showReplyMsg('❌ Error connecting to server.', false);
-      } finally {
-        btn.disabled = false; btn.textContent = '💬 Send Reply';
-      }
-    }
-
-    function showReplyMsg(msg, success) {
-      const box = document.getElementById('replyMsg');
-      box.textContent = msg;
-      box.className = `p-3 rounded-lg text-sm font-medium text-center ${success ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`;
-      box.classList.remove('hidden');
-    }
 
     function exportCSV() {
       if (filteredFiles.length === 0) { alert('No files to export.'); return; }
@@ -509,7 +590,363 @@
       URL.revokeObjectURL(url);
     }
 
+    async function deleteFile(fileId, fileName) {
+      if (!confirm(`Are you sure you want to delete "${fileName}"? This cannot be undone.`)) return;
+      try {
+        const res = await fetch(`http://localhost:5000/api/admin/deleteFile/${fileId}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert('✅ File successfully deleted.');
+          loadFiles();
+        } else {
+          alert('❌ Error: ' + (data.message || 'Could not delete the file.'));
+        }
+      } catch (err) {
+        console.error(err);
+        alert('❌ Connection error. Could not connect to the server.');
+      }
+    }
+
+    // ── 🔥 UPGRADED FILE TRACKING MODAL (DYNAMIC LOGIC) ──
+    function openTrackingModal(fileId) {
+      const file = allFiles.find(f => f._id === fileId);
+      if (!file) return;
+
+      const colorMap = {
+        teal:  { bg: 'bg-[#d4ede0]', text: 'text-[#1a3a24]', border: 'border-[#2a5535]', line: 'bg-[#2a5535]' },
+        green: { bg: 'bg-green-100',  text: 'text-green-600',  border: 'border-green-400',  line: 'bg-green-400' },
+        blue:  { bg: 'bg-blue-100',   text: 'text-blue-600',   border: 'border-blue-400',   line: 'bg-blue-400'  },
+        red:   { bg: 'bg-red-100',    text: 'text-red-500',    border: 'border-red-400',    line: 'bg-red-400'   },
+        amber: { bg: 'bg-amber-100',  text: 'text-amber-600',  border: 'border-amber-400',  line: 'bg-amber-300' },
+        gray:  { bg: 'bg-gray-100',   text: 'text-gray-400',   border: 'border-gray-300',   line: 'bg-gray-200'  },
+      };
+
+      let stepsHtml = '';
+
+      // 🔥 CONDITION: Agar file me backend tracking history data mojood hai (Naya Approach)
+      if (file.trackingHistory && file.trackingHistory.length > 0) {
+        file.trackingHistory.forEach((step, i) => {
+          const isLast = i === file.trackingHistory.length - 1;
+          
+          let colorKey = 'teal';
+          let icon = '📁';
+          if (step.action === 'Approved') { colorKey = 'green'; icon = '✅'; }
+          else if (step.action === 'Rejected') { colorKey = 'red'; icon = '❌'; }
+          else if (step.action === 'Revised') { colorKey = 'blue'; icon = '📝'; }
+          else if (step.action === 'Forwarded to HOD') { colorKey = 'amber'; icon = '➡️'; }
+
+          const c = colorMap[colorKey];
+          const stepDate = step.timestamp ? new Date(step.timestamp) : null;
+
+          stepsHtml += `
+            <div class="flex gap-4">
+              <div class="flex flex-col items-center">
+                <div class="w-10 h-10 rounded-full ${c.bg} ${c.border} border-2 flex items-center justify-center text-lg flex-shrink-0">
+                  ${icon}
+                </div>
+                ${!isLast ? `<div class="w-0.5 flex-1 mt-1 ${c.line} min-h-[32px]"></div>` : ''}
+              </div>
+              <div class="pb-6 flex-1">
+                <div class="flex items-center justify-between">
+                  <p class="font-bold text-sm text-gray-800">${step.action}</p>
+                  ${stepDate ? `<span class="text-xs text-gray-400">${stepDate.toLocaleDateString('en-PK')} ${stepDate.toLocaleTimeString('en-PK', {hour:'2-digit', minute:'2-digit'})}</span>` : ''}
+                </div>
+                <p class="text-xs text-gray-600 font-medium mt-0.5">From: ${step.fromUser?.name} (${step.fromUser?.role}) ➔ To: ${step.toUser?.name} (${step.toUser?.role})</p>
+                ${step.comment ? `<p class="text-xs text-gray-500 italic mt-1 bg-gray-50 p-1.5 rounded border border-gray-100">"${step.comment}"</p>` : ''}
+              </div>
+            </div>`;
+        });
+      } 
+      // ➔ FALLBACK: Agar history nahi hai to purana static 4-step structure chalega (No code breaks)
+      else {
+        const steps = [];
+        steps.push({
+          icon: '📁', label: 'File Assigned',
+          desc: `Assigned to ${file.teacher?.name || 'Teacher'} (${file.department || ''})`,
+          date: file.createdAt ? new Date(file.createdAt) : null,
+          done: true, color: 'teal'
+        });
+
+        steps.push({
+          icon: '👀', label: 'Under Review',
+          desc: 'Teacher is reviewing the file',
+          date: file.createdAt ? new Date(new Date(file.createdAt).getTime() + 60000) : null,
+          done: ['approved','rejected','revised'].includes(file.status),
+          color: 'blue'
+        });
+
+        const actionDone = ['approved','rejected','revised'].includes(file.status);
+        const actionDate = file.updatedAt ? new Date(file.updatedAt) : null;
+        let actionIcon, actionLabel, actionDesc, actionColor;
+        if (file.status === 'approved') {
+          actionIcon = '✅'; actionLabel = 'Approved'; actionColor = 'green';
+          actionDesc = 'Teacher approved the file' + (file.signedFileUrl ? ' with digital signature' : '');
+        } else if (file.status === 'rejected') {
+          actionIcon = '❌'; actionLabel = 'Rejected'; actionColor = 'red';
+          actionDesc = 'Teacher rejected the file';
+        } else if (file.status === 'revised') {
+          actionIcon = '📝'; actionLabel = 'Revised'; actionColor = 'blue';
+          actionDesc = `Teacher submitted a revised version (v${file.versions?.length || 1})`;
+        } else {
+          actionIcon = '⏳'; actionLabel = 'Awaiting Action'; actionColor = 'amber';
+          actionDesc = 'Waiting for teacher to approve, reject or revise';
+        }
+        steps.push({ icon: actionIcon, label: actionLabel, desc: actionDesc, date: actionDone ? actionDate : null, done: actionDone, color: actionColor });
+
+        const finalDone = ['approved','rejected','revised'].includes(file.status);
+        steps.push({
+          icon: '🏁', label: 'Completed',
+          desc: finalDone
+            ? (file.status === 'approved' ? 'File approved and signed — process complete'
+             : file.status === 'rejected' ? 'File rejected — process complete'
+             : 'File revised and resubmitted — process complete')
+            : 'Waiting for completion',
+          date: finalDone ? actionDate : null,
+          done: finalDone, color: 'teal'
+        });
+
+        steps.forEach((step, i) => {
+          const c = colorMap[step.done ? step.color : 'gray'];
+          const isLast = i === steps.length - 1;
+          stepsHtml += `
+            <div class="flex gap-4">
+              <div class="flex flex-col items-center">
+                <div class="w-10 h-10 rounded-full ${c.bg} ${c.border} border-2 flex items-center justify-center text-lg flex-shrink-0">
+                  ${step.icon}
+                </div>
+                ${!isLast ? `<div class="w-0.5 flex-1 mt-1 ${c.line} min-h-[32px]"></div>` : ''}
+              </div>
+              <div class="pb-6 flex-1">
+                <div class="flex items-center justify-between">
+                  <p class="font-bold text-sm ${step.done ? 'text-gray-800' : 'text-gray-400'}">${step.label}</p>
+                  ${step.done && step.date ? `<span class="text-xs text-gray-400">${step.date.toLocaleDateString('en-PK')} ${step.date.toLocaleTimeString('en-PK', {hour:'2-digit', minute:'2-digit'})}</span>` : ''}
+                </div>
+                <p class="text-xs text-gray-500 mt-0.5">${step.desc}</p>
+              </div>
+            </div>`;
+        });
+      }
+
+      document.getElementById('trackingFileName').textContent = file.fileName;
+      document.getElementById('trackingTeacher').textContent  = file.teacher?.name || 'N/A';
+      document.getElementById('trackingDept').textContent     = file.department || '—';
+      document.getElementById('trackingSteps').innerHTML      = stepsHtml;
+
+      const viewUrl = file.signedFileUrl || file.revisedFileUrl || file.fileUrl;
+      document.getElementById('trackingViewBtn').href = viewUrl || '#';
+
+      document.getElementById('trackingModal').classList.remove('hidden');
+    }
+
+    function closeTrackingModal() { document.getElementById('trackingModal').classList.add('hidden'); }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTrackingModal(); });
+
+
+ // ── 🔥 LEVEL TRACKING MODAL — uses existing file data ──
+// ── 🔥 LEVEL TRACKING MODAL — uses existing file data ──
+function openLevelsModal(fileId) {
+  const file = allFiles.find(f => f._id === fileId);
+  if (!file) return;
+
+  document.getElementById('levelsFileName').textContent = file.fileName;
+  document.getElementById('levelsFileId').textContent   = file._id;
+
+  // 🌟 Auto-detect check for multiple backend key formats
+  // Yeh check karega ke name object ke andar hai ya direct single string key mein hai
+  const activeHodName = file.hod?.name || file.hodName || file.senderName || 'HOD';
+
+  // Build levels from file data that already exists in DB
+  const levels = [];
+
+  // Level 1 — Always: HOD assigned to Teacher
+  const assignDate = file.createdAt ? new Date(file.createdAt) : null;
+  levels.push({
+    action:       'File Assigned',
+    icon:         '📁',
+    senderName:   activeHodName, 
+    senderRole:   'Head of Department',
+    receiverName: file.teacher?.name || file.teacherName || 'Teacher',
+    receiverRole: 'Teacher',
+    dept:         file.department || '—',
+    date:         assignDate,
+    badgeColor:   'bg-[#1e4028] text-[#c9a84c]',
+    borderColor:  'border-[#2a5535]'
+  });
+
+  // Level 2 — Teacher received / reviewing
+  const reviewDate = assignDate ? new Date(assignDate.getTime() + 60000) : null;
+  const teacherActed = ['approved','rejected','revised'].includes(file.status);
+  levels.push({
+    action:       teacherActed ? 'Reviewed by Teacher' : 'Under Review',
+    icon:         '👀',
+    senderName:   'System',
+    senderRole:   'Auto',
+    receiverName: file.teacher?.name || file.teacherName || 'Teacher',
+    receiverRole: 'Teacher',
+    dept:         file.department || '—',
+    date:         teacherActed ? reviewDate : null,
+    badgeColor:   'bg-blue-700 text-blue-100',
+    borderColor:  'border-blue-300'
+  });
+
+  // Level 3 — Teacher action (only if acted)
+  if (teacherActed) {
+    const actionDate = file.updatedAt ? new Date(file.updatedAt) : null;
+    let actionLabel, actionIcon, badgeColor, borderColor;
+    if (file.status === 'approved') {
+      actionLabel = 'Approved & Signed'; actionIcon = '✅';
+      badgeColor = 'bg-green-700 text-green-100'; borderColor = 'border-green-400';
+    } else if (file.status === 'rejected') {
+      actionLabel = 'Rejected'; actionIcon = '❌';
+      badgeColor = 'bg-red-700 text-red-100'; borderColor = 'border-red-400';
+    } else {
+      actionLabel = `Revised (v${file.versions?.length || 1})`; actionIcon = '📝';
+      badgeColor = 'bg-amber-700 text-amber-100'; borderColor = 'border-amber-400';
+    }
+    levels.push({
+      action:       actionLabel,
+      icon:         actionIcon,
+      senderName:   file.teacher?.name || file.teacherName || 'Teacher',
+      senderRole:   'Teacher',
+      receiverName: activeHodName, 
+      receiverRole: 'Head of Department',
+      dept:         file.department || '—',
+      date:         actionDate,
+      badgeColor, borderColor
+    });
+
+    // Level 4 — Completed
+    levels.push({
+      action:       'Process Complete',
+      icon:         '🏁',
+      senderName:   'System',
+      senderRole:   'Auto',
+      receiverName: activeHodName, 
+      receiverRole: 'Head of Department',
+      dept:         file.department || '—',
+      date:         actionDate,
+      badgeColor:   'bg-[#1e4028] text-[#c9a84c]',
+      borderColor:  'border-[#2a5535]'
+    });
+  }
+
+  // Render level cards
+  const levelsHtml = levels.map((lv, index) => {
+    const dateStr = lv.date ? lv.date.toLocaleDateString('en-PK') : 'Pending';
+    const timeStr = lv.date ? lv.date.toLocaleTimeString('en-PK', {hour:'2-digit', minute:'2-digit'}) : '';
+    return `
+      <div class="bg-[#faf7f2] border ${lv.borderColor} rounded-xl p-4 shadow-sm relative mt-2">
+        <div class="absolute -top-3 left-4 ${lv.badgeColor} text-[10px] font-bold px-2.5 py-1 rounded shadow uppercase tracking-wide">
+          Level ${index + 1}
+        </div>
+        <div class="flex justify-between items-start mt-2 border-b border-[#ede6d6] pb-2 mb-3">
+          <p class="text-sm font-bold text-[#1a3a24] flex items-center gap-1.5">
+            <span>${lv.icon}</span> ${lv.action}
+          </p>
+          <div class="text-right">
+            <p class="text-xs font-bold text-gray-700">📅 ${dateStr}</p>
+            ${timeStr ? `<p class="text-[10px] text-gray-500 font-semibold mt-0.5">⏱️ ${timeStr}</p>` : ''}
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white p-2.5 rounded-lg border border-gray-100">
+            <p class="text-[10px] font-bold text-[#6b9470] uppercase tracking-wider mb-1">📤 From</p>
+            <p class="text-xs font-bold text-gray-800 truncate">${lv.senderName}</p>
+            <p class="text-[10px] text-gray-500">${lv.senderRole}</p>
+            <p class="text-[10px] text-gray-400 mt-0.5">${lv.dept}</p>
+          </div>
+          <div class="bg-white p-2.5 rounded-lg border border-gray-100">
+            <p class="text-[10px] font-bold text-amber-600 uppercase tracking-wider mb-1">📥 To</p>
+            <p class="text-xs font-bold text-gray-800 truncate">${lv.receiverName}</p>
+            <p class="text-[10px] text-gray-500">${lv.receiverRole}</p>
+            <p class="text-[10px] text-gray-400 mt-0.5">${lv.dept}</p>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('levelsContent').innerHTML = levelsHtml;
+  document.getElementById('levelsModal').classList.remove('hidden');
+}
+
+function closeLevelsModal() {
+  document.getElementById('levelsModal').classList.add('hidden');
+}
+
     loadFiles();
   </script>
+
+  <div id="trackingModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="bg-[#1a3a24] px-6 py-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-[#c9a84c] text-xs font-semibold uppercase tracking-widest mb-1">File Tracking</p>
+            <h3 id="trackingFileName" class="text-white font-bold text-lg leading-tight truncate max-w-xs" style="font-family:'Playfair Display',serif"></h3>
+            <p class="text-[#a8c4ab] text-xs mt-1.5">
+              <span id="trackingTeacher"></span>
+              <span class="mx-1.5 opacity-50">&bull;</span>
+              <span id="trackingDept"></span>
+            </p>
+          </div>
+          <button onclick="closeTrackingModal()" class="text-white/50 hover:text-white text-2xl leading-none ml-4 transition">&times;</button>
+        </div>
+      </div>
+
+      <div class="px-6 py-5 max-h-96 overflow-y-auto bg-white">
+        <p class="text-xs font-bold text-[#6b9470] uppercase tracking-widest mb-5">Shipment Progress</p>
+        <div id="trackingSteps"></div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-[#ede6d6] bg-[#f5f0e8] flex justify-between items-center">
+        <a id="trackingViewBtn" href="#" target="_blank" class="bg-[#1a3a24] hover:bg-[#254d30] text-white text-sm font-semibold px-5 py-2 rounded-lg transition">View File</a>
+        <button onclick="closeTrackingModal()" class="text-gray-400 hover:text-gray-600 text-sm font-medium transition">Close</button>
+      </div>
+    </div>
+  </div>
+
+
+ <div id="levelsModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+    <div class="bg-[#1a3a24] px-6 py-5">
+      <div class="flex items-start justify-between">
+        <div>
+          <p class="text-[#c9a84c] text-xs font-semibold uppercase tracking-widest mb-1">Levels </p>
+          <h3 id="levelsFileName" class="text-white font-bold text-lg leading-tight truncate max-w-sm" style="font-family:'Playfair Display',serif"></h3>
+          <p class="text-[#a8c4ab] text-xs mt-1.5 font-mono">File ID: <span id="levelsFileId"></span></p>
+        </div>
+        <button onclick="closeLevelsModal()" class="text-white/50 hover:text-white text-2xl leading-none ml-4 transition">&times;</button>
+      </div>
+    </div>
+
+    <div class="px-6 py-5 max-h-[400px] overflow-y-auto bg-white">
+      <div id="levelsContent" class="space-y-5">
+        </div>
+    </div>
+
+    <div class="px-6 py-4 border-t border-[#ede6d6] bg-[#f5f0e8] flex justify-end items-center">
+      <button onclick="closeLevelsModal()" class="text-gray-500 hover:text-gray-800 text-sm font-semibold transition bg-white border border-gray-300 px-5 py-2 rounded-lg shadow-sm">Close Window</button>
+    </div>
+  </div>
+</div>
+
+<div id="reportsModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden">
+    <div class="bg-[#1a3a24] px-6 py-4 flex justify-between items-center">
+      <h3 class="text-white font-bold">Generate Daily Report</h3>
+      <button onclick="closeReportsModal()" class="text-white/70 hover:text-white text-xl">&times;</button>
+    </div>
+    <div class="p-6">
+      <label class="block text-xs font-bold text-gray-600 uppercase mb-2">Select Date</label>
+      <input type="date" id="reportDate" class="w-full px-4 py-2 rounded-xl border border-gray-300 mb-4 focus:outline-none"/>
+      <button onclick="generateReport()" class="w-full py-3 bg-[#1a3a24] hover:bg-[#254d30] text-white font-bold rounded-xl transition">Print Report</button>
+    </div>
+  </div>
+</div>
+
+
 </body>
 </html>
